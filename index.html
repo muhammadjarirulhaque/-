@@ -49,6 +49,9 @@ td input.txt { width: 110px; text-align: left; }
     #admitModal, #admitModal * { visibility: visible; }
     #admitModal { position: absolute; left: 0; top: 0; width: 100%; background: none; display: block !important; }
     .admit-box { width: 100% !important; max-width: 100% !important; box-shadow: none !important; padding: 0 !important; }
+    #reportModal, #reportModal * { visibility: visible; }
+    #reportModal { position: absolute; left: 0; top: 0; width: 100%; background: none; display: block !important; }
+    .rep-box { width: 100% !important; max-width: 100% !important; box-shadow: none !important; border: none !important; }
     .noprint { display: none; }
 }
 </style>
@@ -100,7 +103,7 @@ td input.txt { width: 110px; text-align: left; }
         <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
             <button class="btn" style="background:#10b981; padding:10px;" onclick="tab('b1', document.getElementById('tabSt')); addSt();">+ নতুন ছাত্র যোগ</button>
             <button class="btn" style="background:#8b5cf6; padding:10px;" onclick="openAdmit()">🎫 প্রবেশপত্র প্রিন্ট</button>
-            <button class="btn" style="background:#2563eb; padding:10px;" onclick="tab('b2', document.getElementById('tabTc')); addTc();">+ নতুন শিক্ষক যোগ</button>
+            <button class="btn" style="background:#3b82f6; padding:10px;" onclick="openReport()">🖨️ আয়-ব্যয় রিপোর্ট</button>
             <button class="btn" style="background:#0f766e; padding:10px;" onclick="saveAll()">☁️ ক্লাউড সেভ</button>
         </div>
     </div>
@@ -127,25 +130,33 @@ td input.txt { width: 110px; text-align: left; }
 <div id="b3" class="box">
     <select id="tt"><option value="in">আয় / দান</option><option value="out">খরচ / ব্যয়</option></select>
     <input type="text" id="td" placeholder="বিবরণ"><input type="number" id="ta" placeholder="টাকা">
-    <button class="btn" style="background:#10b981;" onclick="addTx()">+ যোগ</button><table id="t3"></table>
+    <button class="btn" style="background:#10b981;" onclick="addTx()">+ যোগ</button>
+    <button class="btn" style="background:#3b82f6;" onclick="openReport()">🖨️ আয়-ব্যয় রিপোর্ট প্রিন্ট</button>
+    <table id="t3"></table>
 </div>
 <div id="memoModal" class="modal">
     <div class="memo">
-        <div style="text-align:center; border-bottom:2px dashed #0f766e; padding-bottom:6px; margin-bottom:8px;">
+        <div style="text-align:center; border-bottom:2px solid #0f766e; padding-bottom:6px; margin-bottom:8px;">
             <h3 id="mm1" style="margin:0; color:#0f766e;"></h3><small id="mm2"></small><br>
-            <span style="background:#0f766e; color:white; padding:2px 8px; border-radius:4px; font-size:11px;">পেমেন্ট রসিদ / ক্যাশ মেমো (আইডি: <b id="mmId"></b>)</span>
+            <span style="background:#0f766e; color:white; padding:2px 10px; border-radius:4px; font-size:11px; display:inline-block; margin-top:4px;">বেতন ও ফি আদায়ের রসিদ</span>
         </div>
-        <div class="mrow"><span>তারিখ: <b id="mm3"></b></span><span>রোল/নং: <b id="mm4"></b></span></div>
-        <div class="mrow"><span>নাম: <b id="mm5"></b></span><span>শ্রেণি/পদবী: <b id="mm6"></b></span></div>
-        <div class="mrow"><span>মোবাইল: <b id="mm7"></b></span></div><hr>
-        <div style="font-weight:bold; color:#0f766e; margin-bottom:4px;">চলতি আদায় বিবরণী:</div>
-        <div id="mmList" style="background:#f8fafc; padding:6px; border-radius:4px; margin-bottom:8px; font-size:12px;"></div><hr>
-        <div class="mrow"><span>মোট হিসাব (নির্ধারিত):</span><b id="mm8">৳ ০</b></div>
-        <div class="mrow" style="color:green;"><span>মোট নগদ জমা:</span><b id="mm9">৳ ০</b></div>
-        <div class="mrow" style="color:red;"><span>বকেয়া বাকি টাকা:</span><b id="mm10">৳ ০</b></div>
-        <div style="display:flex; justify-content:space-between; margin-top:30px; font-size:11px;">
-            <span style="border-top:1px solid #333; padding-top:3px;">আদায়কারীর স্বাক্ষর</span>
+        <div class="mrow"><span>রসিদ নং: <b id="mmId"></b></span><span>তারিখ: <b id="mm3"></b></span></div>
+        <div class="mrow"><span>নাম: <b id="mm5"></b></span><span>রোল/নং: <b id="mm4"></b></span></div>
+        <div class="mrow"><span>শ্রেণি/পদবী: <b id="mm6"></b></span><span>মোবাইল: <b id="mm7"></b></span></div><hr>
+        <div style="font-weight:bold; color:#0f766e; margin-bottom:4px;">আদায়ের বিবরণী:</div>
+        <div id="mmList" style="background:#f8fafc; padding:6px; border-radius:4px; margin-bottom:8px; font-size:12px;"></div>
+        <div style="border-top:1px solid #cbd5e1; padding-top:6px; margin-top:6px;">
+            <div class="mrow"><span>মোট:</span><b id="mm8">৳ ০</b></div>
+            <div class="mrow" style="color:green;"><span>জমা:</span><b id="mm9">৳ ০</b></div>
+            <div class="mrow" style="color:red; border-top:1px dashed #cbd5e1; padding-top:4px;"><span>বকেয়া:</span><b id="mm10">৳ ০</b></div>
+        </div>
+        <div style="background:#f0fdf4; border:1px solid #bbf7d0; padding:5px 8px; border-radius:4px; margin-top:8px; font-size:12px;">
+            <b>কথায় (জমা):</b> <span id="mmWords">শূন্য টাকা মাত্র</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:25px; font-size:11px;">
             <span style="border-top:1px solid #333; padding-top:3px;">অভিভাবক / প্রাপকের স্বাক্ষর</span>
+            <div style="border:1.5px dashed #0f766e; width:85px; height:45px; display:flex; align-items:center; justify-content:center; color:#0f766e; font-size:10px; border-radius:4px;">প্রতিষ্ঠানের সিল</div>
+            <span style="border-top:1px solid #333; padding-top:3px;">আদায়কারীর স্বাক্ষর</span>
         </div>
         <div class="noprint" style="text-align:center; margin-top:15px;">
             <button class="btn" style="background:#3b82f6;" onclick="window.print()">🖨️ প্রিন্ট / PDF</button>
@@ -175,6 +186,28 @@ td input.txt { width: 110px; text-align: left; }
             </div>
         </div>
         <div id="admitArea" class="admit-grid"></div>
+    </div>
+</div>
+
+<div id="reportModal" class="modal" style="overflow-y:auto; align-items:flex-start; padding:15px;">
+    <div class="rep-box" style="background:white; width:95%; max-width:750px; padding:20px; border:2px solid #0f766e; border-radius:8px; margin:auto; font-size:13px;">
+        <div style="text-align:center; border-bottom:2px solid #0f766e; padding-bottom:8px; margin-bottom:12px;">
+            <h2 id="rpName" style="margin:0; color:#0f766e;"></h2>
+            <small id="rpAddr"></small><br>
+            <span style="background:#0f766e; color:white; padding:2px 12px; border-radius:4px; font-size:12px; display:inline-block; margin-top:4px;">সর্বমোট আয়-ব্যয় হিসাব বিবরণী</span>
+            <div style="font-size:11px; margin-top:4px;">প্রিন্টের তারিখ: <b id="rpDate"></b></div>
+        </div>
+        <div id="rpSummary" style="margin-bottom:12px;"></div>
+        <h4 style="margin:8px 0 4px 0; color:#0f766e;">অন্যান্য আয় ও ব্যয়ের বিস্তারিত তালিকা:</h4>
+        <table id="rpTable"></table>
+        <div style="display:flex; justify-content:space-between; margin-top:40px; font-size:11px;">
+            <span style="border-top:1px solid #333; padding-top:3px;">হিসাবরক্ষকের স্বাক্ষর</span>
+            <span style="border-top:1px solid #333; padding-top:3px;">মুহতামিম / অধ্যক্ষের স্বাক্ষর</span>
+        </div>
+        <div class="noprint" style="text-align:center; margin-top:15px;">
+            <button class="btn" style="background:#3b82f6;" onclick="window.print()">🖨️ প্রিন্ট / PDF সেভ</button>
+            <button class="btn" style="background:#dc2626;" onclick="document.getElementById('reportModal').style.display='none'">বন্ধ করুন</button>
+        </div>
     </div>
 </div>
 <script>
@@ -457,6 +490,17 @@ function sum(){
     document.getElementById('c6').innerText = '৳ ' + tDue.toLocaleString('bn-BD');
     document.getElementById('c7').innerText = '৳ ' + (sPaid - tPaid + txBal).toLocaleString('bn-BD');
 }
+function numToBnWords(n) {
+    n = Math.floor(Number(n) || 0);
+    if (n === 0) return "শূন্য টাকা মাত্র";
+    var w = ["","এক","দুই","তিন","চার","পাঁচ","ছয়","সাত","আট","নয়","দশ","এগারো","বারো","তেরো","চৌদ্দ","পনেরো","ষোল","সতেরো","আঠারো","উনিশ","বিশ","একুশ","বাইশ","তেইশ","চব্বিশ","পঁচিশ","ছাব্বিশ","সাতাশ","আটাশ","ঊনত্রিশ","ত্রিশ","একত্রিশ","বত্রিশ","তেত্রিশ","চৌত্রিশ","পঁয়ত্রিশ","ছত্রিশ","সাঁইত্রিশ","আটত্রিশ","ঊনচল্লিশ","চল্লিশ","একচল্লিশ","বিয়াল্লিশ","তেতাল্লিশ","চুয়াল্লিশ","পঁয়তাল্লিশ","ছেচল্লিশ","সাতচল্লিশ","আটচল্লিশ","ঊনপঞ্চাশ","পঞ্চাশ","একান্ন","বাহান্ন","তিপ্পান্ন","চুয়ান্ন","পঞ্চান্ন","ছাপ্পান্ন","সাতান্ন","আটান্ন","ঊনষাট","ষাট","একষট্টি","বাষট্টি","তেষট্টি","চৌষট্টি","পঁয়ষট্টি","ছেষট্টি","সাতষট্টি","আটষট্টি","ঊনসত্তর","সত্তর","একাত্তর","বাহাত্তর","তিয়াত্তর","চুয়াত্তর","পঁচাত্তর","ছিয়াত্তর","সাতাত্তর","আটাত্তর","ঊনআশি","আশি","একাশি","বিরাশি","তিরাশি","চুরাশি","পঁচাশি","ছিয়াশি","সাতাশি","আটাশি","ঊননব্বই","নব্বই","একানব্বই","বিরানব্বই","তিরানব্বই","চুরানব্বই","পঁচানব্বই","ছিয়ানব্বই","সাতানব্বই","আটানব্বই","নিরানব্বই"];
+    var res = "";
+    if (n >= 100000) { res += numToBnWords(Math.floor(n / 100000)).replace(" টাকা মাত্র","") + " লক্ষ "; n %= 100000; }
+    if (n >= 1000) { res += w[Math.floor(n / 1000)] + " হাজার "; n %= 1000; }
+    if (n >= 100) { res += w[Math.floor(n / 100)] + " শত "; n %= 100; }
+    if (n > 0) res += w[n] + " ";
+    return res.trim() + " টাকা মাত্র";
+}
 function memo(n, c, r, p, tot, paid, due, items, isSt){
     if(!db.memoCnt) db.memoCnt = 1;
     document.getElementById('mmId').innerText = db.memoCnt++;
@@ -468,6 +512,7 @@ function memo(n, c, r, p, tot, paid, due, items, isSt){
     document.getElementById('mm8').innerText = '৳ ' + tot.toLocaleString('bn-BD');
     document.getElementById('mm9').innerText = '৳ ' + paid.toLocaleString('bn-BD');
     document.getElementById('mm10').innerText = '৳ ' + due.toLocaleString('bn-BD');
+    document.getElementById('mmWords').innerText = numToBnWords(paid);
     document.getElementById('memoModal').style.display = 'flex';
 }
 function openAdmit() {
@@ -520,10 +565,47 @@ function drawAdmit() {
         box.appendChild(card);
     });
 }
+function openReport() {
+    document.getElementById('rpName').innerText = db.name;
+    document.getElementById('rpAddr').innerText = db.addr;
+    document.getElementById('rpDate').innerText = new Date().toLocaleDateString('bn-BD');
+
+    var sPaid = 0, tPaid = 0, txIn = 0, txOut = 0;
+    Object.keys(db.st).forEach(function(c){ db.st[c].forEach(function(s){ sPaid += stCalc(s, c).paid; }); });
+    db.tc.forEach(function(x){ tPaid += tcCalc(x).paid; });
+    db.tx.forEach(function(x){ if(x.t==='in') txIn += Number(x.a); else txOut += Number(x.a); });
+
+    var totalIn = sPaid + txIn;
+    var totalOut = tPaid + txOut;
+    var netBal = totalIn - totalOut;
+
+    document.getElementById('rpSummary').innerHTML =
+        '<table>' +
+            '<tr><th>খাতের বিবরণ</th><th>টাকার পরিমাণ</th></tr>' +
+            '<tr><td style="text-align:left;">ছাত্রছাত্রীদের মোট জমা বেতন ও ফি</td><td>৳ ' + sPaid.toLocaleString('bn-BD') + '</td></tr>' +
+            '<tr><td style="text-align:left;">অন্যান্য আয় / দান</td><td>৳ ' + txIn.toLocaleString('bn-BD') + '</td></tr>' +
+            '<tr style="background:#f0fdf4; font-weight:bold;"><td style="text-align:left;">সর্বমোট আয়</td><td style="color:green;">৳ ' + totalIn.toLocaleString('bn-BD') + '</td></tr>' +
+            '<tr><td style="text-align:left;">শিক্ষকদের মোট বেতন ও বোনাস প্রদান</td><td>৳ ' + tPaid.toLocaleString('bn-BD') + '</td></tr>' +
+            '<tr><td style="text-align:left;">অন্যান্য খরচ / ব্যয়</td><td>৳ ' + txOut.toLocaleString('bn-BD') + '</td></tr>' +
+            '<tr style="background:#fef2f2; font-weight:bold;"><td style="text-align:left;">সর্বমোট ব্যয়</td><td style="color:red;">৳ ' + totalOut.toLocaleString('bn-BD') + '</td></tr>' +
+            '<tr style="background:#e0f2fe; font-weight:bold; font-size:14px;"><td style="text-align:left;">নিট অবশিষ্ট স্থিতি (হাতে জমা)</td><td style="color:#0f766e;">৳ ' + netBal.toLocaleString('bn-BD') + '</td></tr>' +
+        '</table>';
+
+    var tbl = document.getElementById('rpTable');
+    tbl.innerHTML = '<tr><th>তারিখ</th><th>ধরন</th><th>বিবরণ</th><th>টাকা</th></tr>';
+    if (db.tx.length === 0) {
+        tbl.innerHTML += '<tr><td colspan="4">কোনো অতিরিক্ত আয়-ব্যয় এন্ট্রি নেই</td></tr>';
+    } else {
+        db.tx.forEach(function(x) {
+            tbl.innerHTML += '<tr><td>' + x.d + '</td><td>' + (x.t==='in'?'আয়':'ব্যয়') + '</td><td style="text-align:left;">' + x.desc + '</td><td>৳ ' + Number(x.a).toLocaleString('bn-BD') + '</td></tr>';
+        });
+    }
+    document.getElementById('reportModal').style.display = 'flex';
+}
 function wa(n, c, r, p, tot, paid, due, items, isSt){
     var cleanP = p.replace(/[^0-9]/g,''); if(cleanP.length===11) cleanP='88'+cleanP;
     var msg = db.name + "\n" + (isSt ? "বেতন রসিদ" : "বেতন স্লিপ") + "\nনাম: " + n + " (" + c + ")\nজমা: ৳" + paid + "\nবকেয়া: ৳" + due;
-    window.open("https://wa.me" + cleanP + "?text=" + encodeURIComponent(msg));
+    window.open("https://" + ["wa", "me"].join(".") + "/" + cleanP + "?text=" + encodeURIComponent(msg));
 }
 function sms(n, c, r, p, tot, paid, due, items, isSt){
     var msg = db.name + ": " + n + " (" + c + "), জমা: ৳" + paid + ", বকেয়া: ৳" + due;
