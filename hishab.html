@@ -171,3 +171,205 @@
 <script type="module">
     const cdn = "https://www.gstatic." + "com/firebasejs/10.8.0/";
     const { initializeApp } = await import(cdn + "firebase-app.js");
+    const { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } = await import(cdn + "firebase-auth.js");
+    const { getDatabase, ref, push, onValue, remove, set } = await import(cdn + "firebase-database.js");
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyD4imYXP0SLsNhkBkuKg1HeBAs1filj0bM",
+        authDomain: ["amar-3a91b", "firebaseapp", "com"].join("."),
+        databaseURL: "https://" + ["amar-3a91b-default-rtdb", "firebaseio", "com"].join("."),
+        projectId: "amar-3a91b",
+        storageBucket: "amar-3a91b.firebasestorage.app",
+        messagingSenderId: "342347485020",
+        appId: "1:342347485020:web:e55b5c3f9b82a5b3b9fb99",
+        measurementId: "G-BQWT1H6J9E"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    let currentUser = null;
+    let allRinData = {};
+
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
+            currentUser = user;
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('app-screen').style.display = 'block';
+            loadAllData();
+        } else {
+            currentUser = null;
+            document.getElementById('login-screen').style.display = 'flex';
+            document.getElementById('app-screen').style.display = 'none';
+        }
+    });
+
+    window.loginUser = () => {
+        const email = document.getElementById('email').value;
+        const pass = document.getElementById('password').value;
+        signInWithEmailAndPassword(auth, email, pass).catch(err => {
+            document.getElementById('login-error').innerText = "ইমেইল বা পাসওয়ার্ড ভুল হয়েছে!";
+        });
+    };
+
+    window.logoutUser = () => signOut(auth);
+
+    window.switchTab = (tabName, btn) => {
+        document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById('tab-' + tabName).style.display = 'block';
+        btn.classList.add('active');
+    };
+    function loadAllData() {
+        const uid = currentUser.uid;
+
+        onValue(ref(db, `users/${uid}/khamar`), snap => {
+            const list = document.getElementById('khamar-list');
+            list.innerHTML = '';
+            let tExp = 0, tInc = 0;
+            snap.forEach(child => {
+                const d = child.val();
+                const exp = Number(d.exp || 0), inc = Number(d.inc || 0);
+                const due = exp - inc;
+                tExp += exp; tInc += inc;
+                list.innerHTML += `<tr><td>${d.date}</td><td>${d.reason}</td><td>${exp}</td><td>${inc}</td><td class="${due>0?'pos':'neg'}">${due}</td><td><button class="btn-danger" onclick="delItem('khamar','${child.key}')">X</button></td></tr>`;
+            });
+            document.getElementById('khamar-exp').innerText = tExp;
+            document.getElementById('khamar-inc').innerText = tInc;
+            document.getElementById('khamar-due').innerText = tExp - tInc;
+        });
+
+        onValue(ref(db, `users/${uid}/khabar`), snap => {
+            const list = document.getElementById('khabar-list');
+            list.innerHTML = '';
+            let tExp = 0, tInc = 0;
+            snap.forEach(child => {
+                const d = child.val();
+                const exp = Number(d.exp || 0), inc = Number(d.inc || 0);
+                const due = exp - inc;
+                tExp += exp; tInc += inc;
+                list.innerHTML += `<tr><td>${d.date}</td><td>${d.reason}</td><td>${exp}</td><td>${inc}</td><td class="${due>0?'pos':'neg'}">${due}</td><td>${d.source||'-'}</td><td><button class="btn-danger" onclick="delItem('khabar','${child.key}')">X</button></td></tr>`;
+            });
+            document.getElementById('khabar-exp').innerText = tExp;
+            document.getElementById('khabar-inc').innerText = tInc;
+            document.getElementById('khabar-due').innerText = tExp - tInc;
+        });
+
+        onValue(ref(db, `users/${uid}/dim`), snap => {
+            const list = document.getElementById('dim-list');
+            list.innerHTML = '';
+            let tQty = 0, tAmt = 0, tFood = 0;
+            snap.forEach(child => {
+                const d = child.val();
+                const qty = Number(d.qty || 0), rate = Number(d.rate || 0), food = Number(d.food || 0);
+                const total = qty * rate;
+                const net = total - food;
+                tQty += qty; tAmt += total; tFood += food;
+                list.innerHTML += `<tr><td>${d.date}</td><td>${qty}</td><td>${rate}</td><td>${total}</td><td>${d.reason||'-'}</td><td>${food}</td><td>${net}</td><td><button class="btn-danger" onclick="delItem('dim','${child.key}')">X</button></td></tr>`;
+            });
+            document.getElementById('dim-qty-total').innerText = tQty;
+            document.getElementById('dim-amt-total').innerText = tAmt;
+            document.getElementById('dim-net-total').innerText = tAmt - tFood;
+        });
+
+        onValue(ref(db, `users/${uid}/persons`), snap => {
+            if(snap.exists()) {
+                const sel = document.getElementById('person-select');
+                const current = sel.value;
+                sel.innerHTML = '';
+                snap.forEach(c => {
+                    sel.innerHTML += `<option value="${c.val()}">${c.val()}</option>`;
+                });
+                if(current) sel.value = current;
+            }
+        });
+
+        onValue(ref(db, `users/${uid}/rin`), snap => {
+            allRinData = snap.val() || {};
+            renderRin();
+        });
+    }
+    window.addKhamar = () => {
+        push(ref(db, `users/${currentUser.uid}/khamar`), {
+            date: document.getElementById('kh-date').value,
+            reason: document.getElementById('kh-reason').value,
+            exp: document.getElementById('kh-exp').value,
+            inc: document.getElementById('kh-inc').value
+        });
+        document.getElementById('kh-reason').value = ''; document.getElementById('kh-exp').value = ''; document.getElementById('kh-inc').value = '';
+    };
+
+    window.addKhabar = () => {
+        push(ref(db, `users/${currentUser.uid}/khabar`), {
+            date: document.getElementById('kb-date').value,
+            reason: document.getElementById('kb-reason').value,
+            exp: document.getElementById('kb-exp').value,
+            inc: document.getElementById('kb-inc').value,
+            source: document.getElementById('kb-source').value
+        });
+        document.getElementById('kb-reason').value = ''; document.getElementById('kb-exp').value = ''; document.getElementById('kb-inc').value = '';
+    };
+
+    window.addDim = () => {
+        push(ref(db, `users/${currentUser.uid}/dim`), {
+            date: document.getElementById('dm-date').value,
+            qty: document.getElementById('dm-qty').value,
+            rate: document.getElementById('dm-rate').value,
+            reason: document.getElementById('dm-reason').value,
+            food: document.getElementById('dm-food').value
+        });
+        document.getElementById('dm-qty').value = ''; document.getElementById('dm-food').value = '';
+    };
+
+    window.addNewPerson = () => {
+        const name = prompt("নতুন ব্যক্তির নাম লিখুন:");
+        if(name) {
+            const sel = document.getElementById('person-select');
+            const opt = document.createElement('option');
+            opt.value = name; opt.innerText = name;
+            sel.appendChild(opt);
+            sel.value = name;
+            const list = Array.from(sel.options).map(o => o.value);
+            set(ref(db, `users/${currentUser.uid}/persons`), list);
+            renderRin();
+        }
+    };
+
+    window.addRin = () => {
+        const person = document.getElementById('person-select').value;
+        push(ref(db, `users/${currentUser.uid}/rin/${person}`), {
+            date: document.getElementById('rn-date').value,
+            loan: document.getElementById('rn-loan').value,
+            paid: document.getElementById('rn-paid').value,
+            reason: document.getElementById('rn-reason').value
+        });
+        document.getElementById('rn-loan').value = ''; document.getElementById('rn-paid').value = ''; document.getElementById('rn-reason').value = '';
+    };
+
+    window.renderRin = () => {
+        const person = document.getElementById('person-select').value;
+        const list = document.getElementById('rin-list');
+        list.innerHTML = '';
+        let tLoan = 0, tPaid = 0;
+        const pData = allRinData[person] || {};
+        Object.keys(pData).forEach(key => {
+            const d = pData[key];
+            const loan = Number(d.loan || 0), paid = Number(d.paid || 0);
+            const due = loan - paid;
+            tLoan += loan; tPaid += paid;
+            list.innerHTML += `<tr><td>${d.date}</td><td>${loan}</td><td>${paid}</td><td class="${due>0?'pos':'neg'}">${due}</td><td>${d.reason||'-'}</td><td><button class="btn-danger" onclick="delRin('${person}','${key}')">X</button></td></tr>`;
+        });
+        document.getElementById('rin-loan').innerText = tLoan;
+        document.getElementById('rin-paid').innerText = tPaid;
+        document.getElementById('rin-due').innerText = tLoan - tPaid;
+    };
+
+    window.delItem = (path, key) => {
+        if(confirm("আপনি কি এটি মুছে ফেলতে চান?")) remove(ref(db, `users/${currentUser.uid}/${path}/${key}`));
+    };
+    window.delRin = (person, key) => {
+        if(confirm("আপনি কি এটি মুছে ফেলতে চান?")) remove(ref(db, `users/${currentUser.uid}/rin/${person}/${key}`));
+    };
+</script>
+</body>
+</html>
