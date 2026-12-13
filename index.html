@@ -39,8 +39,9 @@ td input.txt { width: 110px; text-align: left; }
 .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000; }
 .memo { background: white; width: 90%; max-width: 400px; padding: 20px; border: 3px solid #0f766e; border-radius: 8px; font-size: 13px; }
 .mrow { display: flex; justify-content: space-between; margin: 5px 0; }
-.admit-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: 100%; }
-.admit-card { border: 2px solid #0f766e; border-radius: 6px; padding: 8px 10px; background: white; font-size: 11.5px; height: 290px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; page-break-inside: avoid; break-inside: avoid; }
+.admit-page { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: 100%; page-break-after: always; break-after: page; margin-bottom: 15px; }
+.admit-page:last-child { page-break-after: auto; break-after: auto; margin-bottom: 0; }
+.admit-card { border: 2px solid #0f766e; border-radius: 6px; padding: 8px 10px; background: white; font-size: 11.5px; height: 285px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; page-break-inside: avoid; break-inside: avoid; }
 .admit-head { text-align: center; border-bottom: 1.5px dashed #0f766e; padding-bottom: 4px; margin-bottom: 4px; }
 .admit-row { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 3px 0; }
 @media print {
@@ -51,7 +52,7 @@ td input.txt { width: 110px; text-align: left; }
     .memo, .admit-box, .rep-box { width: 100% !important; max-width: 100% !important; box-shadow: none !important; margin: 0 !important; box-sizing: border-box !important; }
     .rep-box { border: 2px solid #0f766e !important; padding: 14px !important; }
     .memo { border: 2px solid #0f766e !important; padding: 14px !important; max-width: 420px !important; margin: auto !important; }
-    .admit-grid { gap: 6px !important; }
+    .admit-page { gap: 6px !important; margin-bottom: 0 !important; }
     .admit-card { height: 89mm !important; margin: 0 !important; }
     .noprint { display: none !important; }
 }
@@ -188,7 +189,7 @@ td input.txt { width: 110px; text-align: left; }
                 <button class="btn" style="background:#dc2626;" onclick="document.getElementById('admitModal').style.display='none'">বন্ধ করুন</button>
             </div>
         </div>
-        <div id="admitArea" class="admit-grid"></div>
+        <div id="admitArea"></div>
     </div>
 </div>
 <div id="reportModal" class="modal" style="overflow-y:auto; align-items:flex-start; padding:15px;">
@@ -548,30 +549,38 @@ function drawAdmit() {
     box.innerHTML = '';
     if (!c || !db.st[c]) return;
 
-    db.st[c].forEach(function(s) {
-        var card = document.createElement('div');
-        card.className = 'admit-card';
-        card.innerHTML =
-            '<div class="admit-head">' +
-                '<b style="color:#0f766e; font-size:13.5px; display:block;">' + db.name + '</b>' +
-                '<small style="font-size:10px; color:#475569; display:block;">' + db.addr + '</small>' +
-                '<span style="background:#0f766e; color:white; padding:1px 12px; border-radius:3px; font-size:11px; font-weight:bold; display:inline-block; margin-top:3px;">প্রবেশপত্র</span>' +
-                '<div style="font-weight:bold; color:#0f766e; font-size:11.5px; margin-top:2px;">' + ex + '</div>' +
-            '</div>' +
-            '<div style="line-height:1.65; flex-grow:1; display:flex; flex-direction:column; justify-content:center;">' +
-                '<div class="admit-row"><b>শিক্ষার্থীর নাম:</b> ' + s.n + '</div>' +
-                '<div class="admit-row"><b>পিতার নাম:</b> ' + (s.f || '........................................') + '</div>' +
-                '<div style="display:flex; justify-content:space-between; margin-top:2px;">' +
-                    '<span><b>শ্রেণি:</b> ' + c + '</span>' +
-                    '<span><b>রোল নং:</b> ' + s.r + '</span>' +
+    var students = db.st[c];
+    for (var i = 0; i < students.length; i += 6) {
+        var page = document.createElement('div');
+        page.className = 'admit-page';
+        var chunk = students.slice(i, i + 6);
+
+        chunk.forEach(function(s) {
+            var card = document.createElement('div');
+            card.className = 'admit-card';
+            card.innerHTML =
+                '<div class="admit-head">' +
+                    '<b style="color:#0f766e; font-size:13.5px; display:block;">' + db.name + '</b>' +
+                    '<small style="font-size:10px; color:#475569; display:block;">' + db.addr + '</small>' +
+                    '<span style="background:#0f766e; color:white; padding:1px 12px; border-radius:3px; font-size:11px; font-weight:bold; display:inline-block; margin-top:3px;">প্রবেশপত্র</span>' +
+                    '<div style="font-weight:bold; color:#0f766e; font-size:11.5px; margin-top:2px;">' + ex + '</div>' +
                 '</div>' +
-            '</div>' +
-            '<div style="display:flex; justify-content:space-between; margin-top:28px; padding:0 4px; font-size:10.5px; font-weight:bold; color:#1e293b;">' +
-                '<span style="border-top:1px solid #333; padding-top:3px; min-width:85px; text-align:center;">নাযিমে তা\'লীমাত</span>' +
-                '<span style="border-top:1px solid #333; padding-top:3px; min-width:75px; text-align:center;">মুহতামিম</span>' +
-            '</div>';
-        box.appendChild(card);
-    });
+                '<div style="line-height:1.65; flex-grow:1; display:flex; flex-direction:column; justify-content:center;">' +
+                    '<div class="admit-row"><b>শিক্ষার্থীর নাম:</b> ' + s.n + '</div>' +
+                    '<div class="admit-row"><b>পিতার নাম:</b> ' + (s.f || '........................................') + '</div>' +
+                    '<div style="display:flex; justify-content:space-between; margin-top:2px;">' +
+                        '<span><b>শ্রেণি:</b> ' + c + '</span>' +
+                        '<span><b>রোল নং:</b> ' + s.r + '</span>' +
+                    '</div>' +
+                '</div>' +
+                '<div style="display:flex; justify-content:space-between; margin-top:28px; padding:0 4px; font-size:10.5px; font-weight:bold; color:#1e293b;">' +
+                    '<span style="border-top:1px solid #333; padding-top:3px; min-width:85px; text-align:center;">নাযিমে তা\'লীমাত</span>' +
+                    '<span style="border-top:1px solid #333; padding-top:3px; min-width:75px; text-align:center;">মুহতামিম</span>' +
+                '</div>';
+            page.appendChild(card);
+        });
+        box.appendChild(page);
+    }
 }
 function openReport() {
     document.getElementById('rpName').innerText = db.name;
@@ -633,7 +642,7 @@ function sharePDF(elementId, fileName) {
         margin: 8,
         filename: fileName + '.pdf',
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+        html2canvas: { scale: 2, useCORS: true, scrollY: 0, windowWidth: 780 },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
         pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
     };
