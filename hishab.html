@@ -228,6 +228,12 @@
         farmSubs: { khamar: 'শখের খামার', khabar: 'খাবার খরচ ও ঔষধ', dim: 'ডিমের হিসাব' }
     };
     let dbCache = {};
+    function fmtDate(d) {
+        if (!d || !d.includes('-')) return d || '-';
+        const p = d.split('-');
+        return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : d;
+    }
+
     onAuthStateChanged(auth, (user) => {
         if (user) {
             currentUser = user;
@@ -393,6 +399,12 @@
             set(ref(db, `users/${currentUser.uid}/persons`), list);
         }
     };
+    function fmtDate(d) {
+        if (!d || !d.includes('-')) return d || '-';
+        const p = d.split('-');
+        return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : d;
+    }
+
     window.createNewCategory = () => {
         const name = prompt("নতুন হিসাবের খাতের নাম লিখুন:");
         if (name && name.trim()) {
@@ -483,7 +495,7 @@
             const d = data[id];
             const exp = Number(d.exp||0), inc = Number(d.inc||0), due = exp - inc;
             tExp += exp; tInc += inc;
-            list.innerHTML += `<tr><td>${d.date}</td><td>${d.reason}</td><td>${exp}</td><td>${inc}</td><td class="${due>0?'pos':'neg'}">${due}</td>${hasSource?`<td>${d.source||'-'}</td>`:''}<td><button class="btn-edit" onclick="startEdit('farm','${id}')">✎</button><button class="btn-danger" onclick="delItem('${subKey}','${id}')">X</button></td></tr>`;
+            list.innerHTML += `<tr><td>${fmtDate(d.date)}</td><td>${d.reason}</td><td>${exp}</td><td>${inc}</td><td class="${due>0?'pos':'neg'}">${due}</td>${hasSource?`<td>${d.source||'-'}</td>`:''}<td><button class="btn-edit" onclick="startEdit('farm','${id}')">✎</button><button class="btn-danger" onclick="delItem('${subKey}','${id}')">X</button></td></tr>`;
         });
         document.getElementById('f-exp').innerText = tExp; document.getElementById('f-inc').innerText = tInc; document.getElementById('f-due').innerText = tExp - tInc;
     }
@@ -503,7 +515,7 @@
             const d = data[id];
             const qty = Number(d.qty||0), rate = Number(d.rate||0), food = Number(d.food||0), total = qty*rate, net = total-food;
             tQty += qty; tAmt += total; tFood += food;
-            list.innerHTML += `<tr><td>${d.date}</td><td>${qty}</td><td>${rate}</td><td>${total}</td><td>${d.reason||'-'}</td><td>${food}</td><td>${net}</td><td><button class="btn-edit" onclick="startEdit('dim','${id}')">✎</button><button class="btn-danger" onclick="delItem('dim','${id}')">X</button></td></tr>`;
+            list.innerHTML += `<tr><td>${fmtDate(d.date)}</td><td>${qty}</td><td>${rate}</td><td>${total}</td><td>${d.reason||'-'}</td><td>${food}</td><td>${net}</td><td><button class="btn-edit" onclick="startEdit('dim','${id}')">✎</button><button class="btn-danger" onclick="delItem('dim','${id}')">X</button></td></tr>`;
         });
         document.getElementById('dim-qty-total').innerText = tQty; document.getElementById('dim-amt-total').innerText = tAmt; document.getElementById('dim-net-total').innerText = tAmt - tFood;
     }
@@ -532,7 +544,7 @@
             const d = pData[id];
             const loan = Number(d.loan||0), paid = Number(d.paid||0), due = loan - paid;
             tLoan += loan; tPaid += paid;
-            list.innerHTML += `<tr><td>${d.date}</td><td>${loan}</td><td>${paid}</td><td class="${due>0?'pos':'neg'}">${due}</td><td>${d.reason||'-'}</td><td><button class="btn-edit" onclick="startEdit('rin','${id}')">✎</button><button class="btn-danger" onclick="delRin('${person}','${id}')">X</button></td></tr>`;
+            list.innerHTML += `<tr><td>${fmtDate(d.date)}</td><td>${loan}</td><td>${paid}</td><td class="${due>0?'pos':'neg'}">${due}</td><td>${d.reason||'-'}</td><td><button class="btn-edit" onclick="startEdit('rin','${id}')">✎</button><button class="btn-danger" onclick="delRin('${person}','${id}')">X</button></td></tr>`;
         });
         document.getElementById('rin-loan').innerText = tLoan; document.getElementById('rin-paid').innerText = tPaid; document.getElementById('rin-due').innerText = tLoan - tPaid;
     };
@@ -545,7 +557,7 @@
             const d = data[id];
             const exp = Number(d.exp||0), inc = Number(d.inc||0), due = exp - inc;
             tExp += exp; tInc += inc;
-            list.innerHTML += `<tr><td>${d.date}</td><td>${d.reason}</td><td>${exp}</td><td>${inc}</td><td class="${due>0?'pos':'neg'}">${due}</td><td><button class="btn-edit" onclick="startEdit('custom','${id}')">✎</button><button class="btn-danger" onclick="delItem('${key}','${id}')">X</button></td></tr>`;
+            list.innerHTML += `<tr><td>${fmtDate(d.date)}</td><td>${d.reason}</td><td>${exp}</td><td>${inc}</td><td class="${due>0?'pos':'neg'}">${due}</td><td><button class="btn-edit" onclick="startEdit('custom','${id}')">✎</button><button class="btn-danger" onclick="delItem('${key}','${id}')">X</button></td></tr>`;
         });
         document.getElementById('c-exp').innerText = tExp; document.getElementById('c-inc').innerText = tInc; document.getElementById('c-due').innerText = tExp - tInc;
     }
