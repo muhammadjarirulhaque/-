@@ -638,16 +638,24 @@ function sharePDF(elementId, fileName) {
     var btns = el.querySelectorAll('.noprint');
     btns.forEach(function(b) { b.style.display = 'none'; });
 
+    var oldW = el.style.width;
+    var oldMax = el.style.maxWidth;
+    el.style.width = '700px';
+    el.style.maxWidth = '700px';
+    el.style.boxSizing = 'border-box';
+
     var opt = {
-        margin: 8,
+        margin: 6,
         filename: fileName + '.pdf',
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, scrollY: 0, windowWidth: 780 },
+        html2canvas: { scale: 2, useCORS: true, scrollY: 0, windowWidth: 720 },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
         pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
     };
 
     html2pdf().set(opt).from(el).outputPdf('blob').then(function(pdfBlob) {
+        el.style.width = oldW;
+        el.style.maxWidth = oldMax;
         btns.forEach(function(b) { b.style.display = ''; });
         var file = new File([pdfBlob], fileName + '.pdf', { type: 'application/pdf' });
 
@@ -663,7 +671,7 @@ function sharePDF(elementId, fileName) {
             a.href = url;
             a.download = fileName + '.pdf';
             a.click();
-            alert("✅ A4 সাইজের PDF তৈরি হয়ে ডাউনলোড হয়েছে! এখন ফোনের Downloads ফোল্ডার থেকে WhatsApp বা Gmail-এ পাঠাতে পারবেন।");
+            alert("✅ A4 সাইজের PDF তৈরি হয়ে ডাউনলোড হয়েছে!");
         }
     });
 }
