@@ -399,12 +399,6 @@
             set(ref(db, `users/${currentUser.uid}/persons`), list);
         }
     };
-    function fmtDate(d) {
-        if (!d || !d.includes('-')) return d || '-';
-        const p = d.split('-');
-        return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : d;
-    }
-
     window.createNewCategory = () => {
         const name = prompt("নতুন হিসাবের খাতের নাম লিখুন:");
         if (name && name.trim()) {
@@ -526,7 +520,6 @@
         else push(ref(db, `users/${currentUser.uid}/dim`), payload);
         cancelEdit();
     };
-
     window.addRin = () => {
         const person = document.getElementById('person-select').value;
         const payload = { date: document.getElementById('rn-date').value, loan: document.getElementById('rn-loan').value, paid: document.getElementById('rn-paid').value, reason: document.getElementById('rn-reason').value };
