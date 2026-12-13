@@ -23,8 +23,8 @@ body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; background: #f1f5
 .card { background: white; padding: 10px; border-radius: 6px; border-left: 4px solid #0f766e; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 .card small { color: #475569; display: block; font-size: 11px; font-weight: 600; margin-bottom: 3px; }
 .card b { font-size: 16px; color: #0f766e; }
-.tabs { display: flex; gap: 6px; padding: 0 12px; }
-.tab { flex: 1; padding: 10px; background: white; border: 2px solid #0f766e; color: #0f766e; font-weight: bold; border-radius: 6px; cursor: pointer; }
+.tabs { display: flex; gap: 6px; padding: 0 12px; overflow-x: auto; }
+.tab { flex: 1; padding: 10px; background: white; border: 2px solid #0f766e; color: #0f766e; font-weight: bold; border-radius: 6px; cursor: pointer; white-space: nowrap; }
 .tab.active { background: #0f766e; color: white; }
 .box { display: none; background: white; margin: 12px; padding: 12px; border-radius: 8px; overflow-x: auto; }
 .box.active { display: block; }
@@ -74,7 +74,6 @@ td input.txt { width: 110px; text-align: left; }
     <button class="tab" id="tabTc" onclick="tab('b2', this)">👨‍🏫 শিক্ষক</button>
     <button class="tab" id="tabTx" onclick="tab('b3', this)">💰 আয়-ব্যয়</button>
 </div>
-
 <div id="b0" class="box active" style="background:transparent; padding:0;">
     <div class="cards" style="padding:0;">
         <div class="card" style="cursor:pointer;" onclick="tab('b1', document.getElementById('tabSt'))"><small>ছাত্রছাত্রীদের নির্ধারিত বেতন</small><b id="c1">৳ ০</b></div>
@@ -95,12 +94,12 @@ td input.txt { width: 110px; text-align: left; }
         </div>
     </div>
 </div>
-
 <div id="b1" class="box">
     <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
         <select id="cls" onchange="drawSt()"></select>
         <button class="btn" style="background:#3b82f6;" onclick="addCls()">+ ক্লাস</button>
         <button class="btn" style="background:#f59e0b;" onclick="editCls()">✏️ নাম এডিট</button>
+        <button class="btn" style="background:#dc2626;" onclick="delCls()">🗑️ ক্লাস ডিলিট</button>
         <button class="btn" style="background:#10b981;" onclick="addSt()">+ ছাত্র</button>
         <input type="text" id="srch" onkeyup="drawSt()" placeholder="🔍 রোল বা নাম খুঁজুন...">
     </div>
@@ -184,53 +183,32 @@ function getDefaultDB(){
 var db = getDefaultDB();
 
 auth.onAuthStateChanged(function(user) {
-    if (user) {
-        currentUser = user;
-        document.getElementById('lock').style.display = 'none';
-        loadCloudData();
-    } else {
-        currentUser = null;
-        document.getElementById('lock').style.display = 'flex';
-    }
+    if (user) { currentUser = user; document.getElementById('lock').style.display = 'none'; loadCloudData(); }
+    else { currentUser = null; document.getElementById('lock').style.display = 'flex'; }
 });
 
 document.getElementById('btnLogin').onclick = function(){
-    var email = document.getElementById('uEmail').value.trim();
-    var pass = document.getElementById('uPass').value;
-    var rem = document.getElementById('remMe').checked;
-    var msg = document.getElementById('authMsg');
+    var email = document.getElementById('uEmail').value.trim(), pass = document.getElementById('uPass').value, rem = document.getElementById('remMe').checked, msg = document.getElementById('authMsg');
     if(!email || !pass){ msg.innerText = "ইমেইল এবং পাসওয়ার্ড দিন!"; return; }
     msg.style.color = "#0f766e"; msg.innerText = "লগইন হচ্ছে...";
     var pMode = rem ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION;
-    auth.setPersistence(pMode).then(function() {
-        return auth.signInWithEmailAndPassword(email, pass);
-    }).catch(function(err) {
-        msg.style.color = "#dc2626"; msg.innerText = "ভুল ইমেইল বা পাসওয়ার্ড! (" + err.message + ")";
-    });
+    auth.setPersistence(pMode).then(function() { return auth.signInWithEmailAndPassword(email, pass); })
+    .catch(function(err) { msg.style.color = "#dc2626"; msg.innerText = "ভুল ইমেইল বা পাসওয়ার্ড! (" + err.message + ")"; });
 };
 
 document.getElementById('btnReg').onclick = function(){
-    var email = document.getElementById('uEmail').value.trim();
-    var pass = document.getElementById('uPass').value;
-    var msg = document.getElementById('authMsg');
+    var email = document.getElementById('uEmail').value.trim(), pass = document.getElementById('uPass').value, msg = document.getElementById('authMsg');
     if(!email || pass.length < 6){ msg.innerText = "সঠিক ইমেইল এবং কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন!"; return; }
     msg.style.color = "#0f766e"; msg.innerText = "নতুন অ্যাকাউন্ট তৈরি হচ্ছে...";
-    auth.createUserWithEmailAndPassword(email, pass).then(function() {
-        db = getDefaultDB(); saveAll(true);
-    }).catch(function(err) {
-        msg.style.color = "#dc2626"; msg.innerText = "অ্যাকাউন্ট খোলা যায়নি: " + err.message;
-    });
+    auth.createUserWithEmailAndPassword(email, pass).then(function() { db = getDefaultDB(); saveAll(true); })
+    .catch(function(err) { msg.style.color = "#dc2626"; msg.innerText = "অ্যাকাউন্ট খোলা যায়নি: " + err.message; });
 };
 
 document.getElementById('btnReset').onclick = function(){
-    var email = document.getElementById('uEmail').value.trim();
-    var msg = document.getElementById('authMsg');
+    var email = document.getElementById('uEmail').value.trim(), msg = document.getElementById('authMsg');
     if(!email){ msg.innerText = "পাসওয়ার্ড রিসেট করতে উপরে আপনার ইমেইল লিখুন।"; return; }
-    auth.sendPasswordResetEmail(email).then(function() {
-        msg.style.color = "#047857"; msg.innerText = "✅ আপনার ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে!";
-    }).catch(function(err) {
-        msg.style.color = "#dc2626"; msg.innerText = "ইমেইল পাঠানো যায়নি: " + err.message;
-    });
+    auth.sendPasswordResetEmail(email).then(function() { msg.style.color = "#047857"; msg.innerText = "✅ আপনার ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে!"; })
+    .catch(function(err) { msg.style.color = "#dc2626"; msg.innerText = "ইমেইল পাঠানো যায়নি: " + err.message; });
 };
 
 function logoutUser(){ if(confirm("আপনি কি লগআউট করতে চান?")){ auth.signOut(); } }
@@ -240,24 +218,17 @@ function loadCloudData(){
         var data = snapshot.val();
         if(data && data.st && Object.keys(data.st).length > 0){
             db = data;
-            if(!db.fees) db.fees = {};
-            if(!db.tc) db.tc = new Array();
-            if(!db.tx) db.tx = new Array();
-        } else {
-            db = getDefaultDB();
-            saveAll(true);
-        }
+            if(!db.fees) db.fees = {}; if(!db.tc) db.tc = new Array(); if(!db.tx) db.tx = new Array();
+        } else { db = getDefaultDB(); saveAll(true); }
         start();
     });
 }
-
 function saveAll(silent){
     if(!currentUser) return;
     database.ref('madrasas/' + currentUser.uid).set(db).then(function() {
         if(!silent) alert("✅ সব তথ্য ক্লাউডে সফলভাবে সেভ হয়েছে!");
     }).catch(function(err) { alert("❌ সেভ করতে সমস্যা হয়েছে: " + err.message); });
 }
-
 function editName(){
     var n = prompt("প্রতিষ্ঠানের নাম:", db.name); var a = prompt("স্লোগান / ঠিকানা:", db.addr);
     if(n) db.name = n; if(a) db.addr = a; saveAll(true); start();
@@ -265,7 +236,7 @@ function editName(){
 function tab(id, el){
     document.querySelectorAll('.box').forEach(function(x){ x.classList.remove('active'); });
     document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('active'); });
-    document.getElementById(id).classList.add('active'); el.classList.add('active');
+    document.getElementById(id).classList.add('active'); if(el) el.classList.add('active');
 }
 function setFee(type, val){
     var c = document.getElementById('cls').value;
@@ -281,6 +252,14 @@ function editCls(){
     if(!n || n===o) return; db.st[n] = db.st[o]; delete db.st[o];
     db.fees[n] = db.fees[o] || {m:0, a:0, e:0}; delete db.fees[o];
     drawCls(n); drawSt(); saveAll(true);
+}
+function delCls(){
+    var c = document.getElementById('cls').value;
+    if(!c) return;
+    if(Object.keys(db.st).length <= 1){ alert("অন্তত একটি ক্লাস থাকতে হবে!"); return; }
+    if(confirm("আপনি কি '" + c + "' ক্লাসটি এবং এর সব ছাত্রের তথ্য স্থায়ীভাবে মুছে ফেলতে চান?")){
+        delete db.st[c]; delete db.fees[c]; drawCls(); drawSt(); saveAll(true);
+    }
 }
 function drawCls(sel){
     var s = document.getElementById('cls'); var cur = sel || s.value; s.innerHTML='';
@@ -350,11 +329,19 @@ function drawSt(){
         tdA.appendChild(mkBtn('🖨️', '#3b82f6', function(){ memo(s.n, c, s.r, s.p, res.tot, res.paid, res.due, res.items, true); }));
         tdA.appendChild(mkBtn('WA', '#22c55e', function(){ wa(s.n, c, s.r, s.p, res.tot, res.paid, res.due, res.items, true); }));
         tdA.appendChild(mkBtn('SMS', '#f59e0b', function(){ sms(s.n, c, s.r, s.p, res.tot, res.paid, res.due, res.items, true); }));
+        tdA.appendChild(mkBtn('🗑️', '#dc2626', function(){ delSt(c, s.r); }));
         r.appendChild(tdA); t.appendChild(r);
     });
     sum();
 }
 function addSt(){ var c = document.getElementById('cls').value; var r = db.st[c].length+1; db.st[c].push({r:r, n:r+" নং ছাত্র", p:"01700000000", m:z(12), e:z(4), d:0}); drawSt(); }
+function delSt(c, roll){
+    if(confirm("আপনি কি রোল " + roll + "-এর ছাত্রকে মুছে ফেলতে চান?")){
+        db.st[c] = db.st[c].filter(function(item){ return item.r !== roll; });
+        db.st[c].forEach(function(item, idx){ item.r = idx + 1; });
+        drawSt(); saveAll(true);
+    }
+}
 function tcCalc(x){
     if(!x.m) x.m = z(12);
     if(!x.ex || x.ex.length < 5) x.ex = [x.ex?x.ex[0]:0, x.ex?x.ex[1]:0, x.ex?x.ex[2]:0, 0, 0];
@@ -391,112 +378,84 @@ function drawTc(){
         var tdA = document.createElement('td');
         tdA.appendChild(mkBtn('🖨️', '#3b82f6', function(){ memo(x.n, x.r, i+1, x.p, res.tot, res.paid, res.due, res.items, false); }));
         tdA.appendChild(mkBtn('WA', '#22c55e', function(){ wa(x.n, x.r, i+1, x.p, res.tot, res.paid, res.due, res.items, false); }));
-        tdA.appendChild(mkBtn('SMS', '#f59e0b', function(){ sms(x.n, x.r, i+1, x.p, res.tot, res.paid, res.due, res.items, false); }));
+        tdA.appendChild(mkBtn('🗑️', '#dc2626', function(){ delTc(i); }));
         r.appendChild(tdA); t.appendChild(r);
     });
     sum();
 }
 function addTc(){ db.tc.push({n:"নতুন শিক্ষক", r:"শিক্ষক", p:"01800000000", b:8000, m:z(12), ex:z(5)}); drawTc(); }
-function addTx(){
-    var t=document.getElementById('tt').value, d=document.getElementById('td').value, a=Number(document.getElementById('ta').value);
-    if(!d || a<=0) return alert("সঠিক তথ্য দিন");
-    db.tx.push({t:t, d:d, a:a}); document.getElementById('td').value=''; document.getElementById('ta').value=''; drawTx();
+function delTc(idx){
+    var name = db.tc[idx].n;
+    if(confirm("আপনি কি শিক্ষক '" + name + "'-এর তথ্য মুছে ফেলতে চান?")){
+        db.tc.splice(idx, 1); drawTc(); saveAll(true);
+    }
 }
 function drawTx(){
-    var t = document.getElementById('t3'); t.innerHTML='';
-    var tr = document.createElement('tr');
-    ["ধরন","বিবরণ","আয়","খরচ"].forEach(function(x){ var th=document.createElement('th'); th.innerText=x; tr.appendChild(th); });
-    t.appendChild(tr);
-    db.tx.forEach(function(x){
+    var t = document.getElementById('t3'); t.innerHTML='<tr><th>তারিখ</th><th>ধরন</th><th>বিবরণ</th><th>টাকা</th><th>মুছুন</th></tr>';
+    db.tx.forEach(function(x, i){
         var r = document.createElement('tr');
-        r.appendChild(mkCell(x.t=='in'?'আয়':'খরচ')); r.appendChild(mkCell(x.d));
-        r.appendChild(mkCell(x.t=='in'?x.a:'-', true, 'green')); r.appendChild(mkCell(x.t=='out'?x.a:'-', true, 'red'));
-        t.appendChild(r);
+        r.appendChild(mkCell(x.d)); r.appendChild(mkCell(x.t==='in'?'আয়':'ব্যয়', true, x.t==='in'?'green':'red'));
+        r.appendChild(mkCell(x.desc)); r.appendChild(mkCell(x.a, true));
+        var td = document.createElement('td');
+        td.appendChild(mkBtn('X', '#dc2626', function(){ db.tx.splice(i,1); drawTx(); }));
+        r.appendChild(td); t.appendChild(r);
     });
     sum();
 }
+function addTx(){
+    var desc = document.getElementById('td').value, a = Number(document.getElementById('ta').value);
+    if(!desc || !a) return;
+    db.tx.push({d: new Date().toLocaleDateString('bn-BD'), t: document.getElementById('tt').value, desc: desc, a: a});
+    document.getElementById('td').value=''; document.getElementById('ta').value=''; drawTx();
+}
 function sum(){
-    var stot=0, sp=0, sd=0, tt=0, tp=0, td=0, inc=0, exp=0;
-    var clsKeys = Object.keys(db.st);
-    for(var i=0; i<clsKeys.length; i++){
-        var c = clsKeys[i];
-        db.st[c].forEach(function(s){ var r=stCalc(s,c); stot+=r.tot; sp+=r.paid; sd+=r.due; });
-    }
-    db.tc.forEach(function(x){ var r=tcCalc(x); tt+=r.tot; tp+=r.paid; td+=r.due; });
-    db.tx.forEach(function(x){ if(x.t=='in') inc+=Number(x.a); else exp+=Number(x.a); });
-    document.getElementById('c1').innerText='৳ '+stot; document.getElementById('c2').innerText='৳ '+sp; document.getElementById('c3').innerText='৳ '+sd;
-    document.getElementById('c4').innerText='৳ '+tt; document.getElementById('c5').innerText='৳ '+tp; document.getElementById('c6').innerText='৳ '+td;
-    document.getElementById('c7').innerText='৳ '+((sp+inc)-(tp+exp));
+    var sTot=0, sPaid=0, sDue=0, tTot=0, tPaid=0, tDue=0, txBal=0;
+    Object.keys(db.st).forEach(function(c){ db.st[c].forEach(function(s){ var r = stCalc(s, c); sTot+=r.tot; sPaid+=r.paid; sDue+=r.due; }); });
+    db.tc.forEach(function(x){ var r = tcCalc(x); tTot+=r.tot; tPaid+=r.paid; tDue+=r.due; });
+    db.tx.forEach(function(x){ txBal += (x.t==='in' ? Number(x.a) : -Number(x.a)); });
+    document.getElementById('c1').innerText = '৳ ' + sTot.toLocaleString('bn-BD');
+    document.getElementById('c2').innerText = '৳ ' + sPaid.toLocaleString('bn-BD');
+    document.getElementById('c3').innerText = '৳ ' + sDue.toLocaleString('bn-BD');
+    document.getElementById('c4').innerText = '৳ ' + tTot.toLocaleString('bn-BD');
+    document.getElementById('c5').innerText = '৳ ' + tPaid.toLocaleString('bn-BD');
+    document.getElementById('c6').innerText = '৳ ' + tDue.toLocaleString('bn-BD');
+    document.getElementById('c7').innerText = '৳ ' + (sPaid - tPaid + txBal).toLocaleString('bn-BD');
 }
-function getMemoId(){ var idStr = String(db.memoCnt || 1).padStart(6, '0'); db.memoCnt = (db.memoCnt || 1) + 1; saveAll(true); return idStr; }
-function buildReceiptText(n, c, r, p, tot, paid, due, items, isSt){
-    var idStr = getMemoId(); var dt = new Date().toLocaleDateString('bn-BD');
-    var listTxt = items.length > 0 ? items.join("\n") : "• কোনো টাকা জমা হয়নি";
-    var roleLbl = isSt ? "শিক্ষার্থীর নাম" : "শিক্ষকের নাম"; var clsLbl = isSt ? "শ্রেণি" : "পদবী";
-    var signLbl = isSt ? "অভিভাবকের স্বাক্ষর" : "প্রাপকের স্বাক্ষর";
-    return db.name + "\n" + db.addr + "\nপেমেন্ট রসিদ / ক্যাশ মেমো (আইডি: " + idStr + ")\nতারিখ: " + dt + "\nরোল নং: " + r + "\n" + roleLbl + ": " + n + "\n" + clsLbl + ": " + c + "\nমোবাইল: " + p + "\n\nচলতি আদায় বিবরণী\n" + listTxt + "\n\nমোট হিসাব: ৳ " + tot.toLocaleString('bn-BD') + "\nমোট নগদ জমা: ৳ " + paid.toLocaleString('bn-BD') + "\nবকেয়া বাকি টাকা: ৳ " + due.toLocaleString('bn-BD') + "\n\nআদায়কারীর স্বাক্ষর: ──────────\n" + signLbl + ": ──────────\nধন্যবাদ।";
-}
-function memo(n,c,r,p,tot,paid,due,items,isSt){
-    document.getElementById('mmId').innerText = getMemoId(); document.getElementById('mm1').innerText = db.name;
-    document.getElementById('mm2').innerText = db.addr; document.getElementById('mm3').innerText = new Date().toLocaleDateString('bn-BD');
+function memo(n, c, r, p, tot, paid, due, items, isSt){
+    if(!db.memoCnt) db.memoCnt = 1;
+    document.getElementById('mmId').innerText = db.memoCnt++;
+    document.getElementById('mm1').innerText = db.name; document.getElementById('mm2').innerText = db.addr;
+    document.getElementById('mm3').innerText = new Date().toLocaleDateString('bn-BD');
     document.getElementById('mm4').innerText = r; document.getElementById('mm5').innerText = n;
     document.getElementById('mm6').innerText = c; document.getElementById('mm7').innerText = p;
-    var listEl = document.getElementById('mmList'); listEl.style.whiteSpace = "pre-line";
-    listEl.innerText = items.length > 0 ? items.join("\n") : "• কোনো টাকা জমা হয়নি";
+    document.getElementById('mmList').innerHTML = items.length > 0 ? items.join("<br>") : "কোনো আদায় এন্ট্রি করা হয়নি";
     document.getElementById('mm8').innerText = '৳ ' + tot.toLocaleString('bn-BD');
     document.getElementById('mm9').innerText = '৳ ' + paid.toLocaleString('bn-BD');
     document.getElementById('mm10').innerText = '৳ ' + due.toLocaleString('bn-BD');
     document.getElementById('memoModal').style.display = 'flex';
 }
-function wa(n,c,r,p,tot,paid,due,items,isSt){
-    var ph=p.replace(/[^0-9]/g,''); if(ph.indexOf('01')===0) ph='88'+ph;
-    var txt = buildReceiptText(n,c,r,p,tot,paid,due,items,isSt);
-    var waDomain = ["wa", "me"].join(".");
-    window.open("https://" + waDomain + "/" + ph + "?text=" + encodeURIComponent(txt));
+function wa(n, c, r, p, tot, paid, due, items, isSt){
+    var cleanP = p.replace(/[^0-9]/g,''); if(cleanP.length===11) cleanP='88'+cleanP;
+    var msg = db.name + "\n" + (isSt ? "বেতন রসিদ" : "বেতন স্লিপ") + "\nনাম: " + n + " (" + c + ")\nজমা: ৳" + paid + "\nবকেয়া: ৳" + due;
+    window.open("https://wa.me" + cleanP + "?text=" + encodeURIComponent(msg));
 }
-function sms(n,c,r,p,tot,paid,due,items,isSt){
-    var ph = p.replace(/[^0-9]/g, '');
-    var txt = buildReceiptText(n, c, r, p, tot, paid, due, items, isSt);
-    window.open("sms:" + ph + "?body=" + encodeURIComponent(txt));
+function sms(n, c, r, p, tot, paid, due, items, isSt){
+    var msg = db.name + ": " + n + " (" + c + "), জমা: ৳" + paid + ", বকেয়া: ৳" + due;
+    window.open("sms:" + p + "?body=" + encodeURIComponent(msg));
 }
 function backup(){
-    var dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
-    var a = document.createElement('a'); a.href = dataStr;
-    a.download = "madrasa_backup_" + new Date().toLocaleDateString('en-GB').split('/').join('-') + ".json";
-    a.click();
+    var a = document.createElement('a'); a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
+    a.download = "madrasa_backup.json"; a.click();
 }
 function restore(e){
-    var file = e.target.files[0]; if(!file) return;
-    var reader = new FileReader();
-    reader.onload = function(evt){
-        try { db = JSON.parse(evt.target.result); saveAll(); start(); }
-        catch(err) { alert("❌ ভুল ফাইল! সঠিক ব্যাকআপ ফাইল দিন।"); }
-    };
-    reader.readAsText(file);
+    var f = e.target.files[0]; if(!f) return;
+    var r = new FileReader(); r.onload = function(ev){ db = JSON.parse(ev.target.result); saveAll(true); start(); };
+    r.readAsText(f);
 }
 function start(){
-    document.getElementById('mName').innerText = db.name;
-    document.getElementById('mAddr').innerText = db.addr;
+    document.getElementById('mName').innerText = db.name; document.getElementById('mAddr').innerText = db.addr;
     drawCls(); drawSt(); drawTc(); drawTx();
 }
-    function backup(){
-    var jsonStr = JSON.stringify(db);
-
-    var scriptHost = ["script", "google", "com"].join(".");
-    var scriptId = "AKfycbxNpg-pVmcvNsGzaQYKZO9EwF3pQOS1NyeUlf25v4pbz5TALlX2nj8t6OBs0jtz97qd";
-    var scriptURL = "https://" + scriptHost + "/macros/s/" + scriptId + "/exec";
-
-    fetch(scriptURL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: jsonStr
-    }).then(function(){
-        alert("✅ ফোনে ব্যাকআপ ডাউনলোড হয়েছে এবং গুগল ড্রাইভের Madrasa_Backups ফোল্ডারেও সেভ হয়েছে!");
-    }).catch(function(err){
-        alert("⚠️ ফোনে ডাউনলোড হয়েছে, কিন্তু গুগল ড্রাইভে সেভ হতে সমস্যা হয়েছে: " + err.message);
-    });
-    }
 </script>
 </body>
 </html>
