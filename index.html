@@ -467,11 +467,6 @@ function start(){
 }
     function backup(){
     var jsonStr = JSON.stringify(db);
-    var dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(jsonStr);
-    var a = document.createElement('a');
-    a.href = dataStr;
-    a.download = "madrasa_backup_" + new Date().toLocaleDateString('bn-BD') + ".json";
-    a.click();
 
     var scriptHost = ["script", "google", "com"].join(".");
     var scriptId = "AKfycbxNpg-pVmcvNsGzaQYKZO9EwF3pQOS1NyeUlf25v4pbz5TALlX2nj8t6OBs0jtz97qd";
