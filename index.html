@@ -68,21 +68,35 @@ td input.txt { width: 110px; text-align: left; }
     <input type="file" id="rf" style="display:none" onchange="restore(event)">
     <button class="btn" style="background:#dc2626;" onclick="logoutUser()">🚪 লগআউট</button>
 </div>
-<div class="cards">
-    <div class="card"><small>ছাত্রছাত্রীদের নির্ধারিত বেতন</small><b id="c1">৳ ০</b></div>
-    <div class="card"><small>ছাত্রছাত্রীদের জমা বেতন</small><b id="c2">৳ ০</b></div>
-    <div class="card" style="border-color:#dc2626;"><small>ছাত্রছাত্রীদের বকেয়া বেতন</small><b id="c3" style="color:#dc2626;">৳ ০</b></div>
-    <div class="card" style="border-color:#2563eb;"><small>শিক্ষকদের নির্ধারিত বেতন</small><b id="c4" style="color:#2563eb;">৳ ০</b></div>
-    <div class="card" style="border-color:#2563eb;"><small>শিক্ষকদের বেতন আদায়</small><b id="c5" style="color:#2563eb;">৳ ০</b></div>
-    <div class="card" style="border-color:#d97706;"><small>শিক্ষকদের বকেয়া বেতন</small><b id="c6" style="color:#d97706;">৳ ০</b></div>
-    <div class="card"><small>সর্বমোট আয় ও ব্যয়</small><b id="c7">৳ ০</b></div>
+<div class="tabs" style="margin-top:12px;">
+    <button class="tab active" id="tabHome" onclick="tab('b0', this)">🏠 হোম</button>
+    <button class="tab" id="tabSt" onclick="tab('b1', this)">👨‍🎓 শিক্ষার্থী</button>
+    <button class="tab" id="tabTc" onclick="tab('b2', this)">👨‍🏫 শিক্ষক</button>
+    <button class="tab" id="tabTx" onclick="tab('b3', this)">💰 আয়-ব্যয়</button>
 </div>
-<div class="tabs">
-    <button class="tab active" onclick="tab('b1', this)">👨‍🎓 শিক্ষার্থী</button>
-    <button class="tab" onclick="tab('b2', this)">👨‍🏫 শিক্ষক</button>
-    <button class="tab" onclick="tab('b3', this)">💰 আয়-ব্যয়</button>
+
+<div id="b0" class="box active" style="background:transparent; padding:0;">
+    <div class="cards" style="padding:0;">
+        <div class="card" style="cursor:pointer;" onclick="tab('b1', document.getElementById('tabSt'))"><small>ছাত্রছাত্রীদের নির্ধারিত বেতন</small><b id="c1">৳ ০</b></div>
+        <div class="card" style="cursor:pointer;" onclick="tab('b1', document.getElementById('tabSt'))"><small>ছাত্রছাত্রীদের জমা বেতন</small><b id="c2">৳ ০</b></div>
+        <div class="card" style="border-color:#dc2626; cursor:pointer;" onclick="tab('b1', document.getElementById('tabSt'))"><small>ছাত্রছাত্রীদের বকেয়া বেতন</small><b id="c3" style="color:#dc2626;">৳ ০</b></div>
+        <div class="card" style="border-color:#2563eb; cursor:pointer;" onclick="tab('b2', document.getElementById('tabTc'))"><small>শিক্ষকদের নির্ধারিত বেতন</small><b id="c4" style="color:#2563eb;">৳ ০</b></div>
+        <div class="card" style="border-color:#2563eb; cursor:pointer;" onclick="tab('b2', document.getElementById('tabTc'))"><small>শিক্ষকদের বেতন আদায়</small><b id="c5" style="color:#2563eb;">৳ ০</b></div>
+        <div class="card" style="border-color:#d97706; cursor:pointer;" onclick="tab('b2', document.getElementById('tabTc'))"><small>শিক্ষকদের বকেয়া বেতন</small><b id="c6" style="color:#d97706;">৳ ০</b></div>
+        <div class="card" style="cursor:pointer;" onclick="tab('b3', document.getElementById('tabTx'))"><small>সর্বমোট আয় ও ব্যয়</small><b id="c7">৳ ০</b></div>
+    </div>
+    <div style="background:white; padding:12px; border-radius:8px; margin-top:10px; box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+        <div style="font-weight:bold; color:#0f766e; margin-bottom:8px; font-size:13px;">⚡ দ্রুত কাজ করুন:</div>
+        <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
+            <button class="btn" style="background:#10b981; padding:10px;" onclick="tab('b1', document.getElementById('tabSt')); addSt();">+ নতুন ছাত্র যোগ</button>
+            <button class="btn" style="background:#2563eb; padding:10px;" onclick="tab('b2', document.getElementById('tabTc')); addTc();">+ নতুন শিক্ষক যোগ</button>
+            <button class="btn" style="background:#f59e0b; padding:10px;" onclick="tab('b3', document.getElementById('tabTx'))">+ আয়-ব্যয় এন্ট্রি</button>
+            <button class="btn" style="background:#0f766e; padding:10px;" onclick="saveAll()">☁️ ক্লাউড সেভ</button>
+        </div>
+    </div>
 </div>
-<div id="b1" class="box active">
+
+<div id="b1" class="box">
     <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
         <select id="cls" onchange="drawSt()"></select>
         <button class="btn" style="background:#3b82f6;" onclick="addCls()">+ ক্লাস</button>
