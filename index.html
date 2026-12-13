@@ -465,6 +465,29 @@ function start(){
     document.getElementById('mAddr').innerText = db.addr;
     drawCls(); drawSt(); drawTc(); drawTx();
 }
+    function backup(){
+    var jsonStr = JSON.stringify(db);
+    var dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(jsonStr);
+    var a = document.createElement('a');
+    a.href = dataStr;
+    a.download = "madrasa_backup_" + new Date().toLocaleDateString('bn-BD') + ".json";
+    a.click();
+
+    var scriptHost = ["script", "google", "com"].join(".");
+    var scriptId = "AKfycbxNpg-pVmcvNsGzaQYKZO9EwF3pQOS1NyeUlf25v4pbz5TALlX2nj8t6OBs0jtz97qd";
+    var scriptURL = "https://" + scriptHost + "/macros/s/" + scriptId + "/exec";
+
+    fetch(scriptURL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: jsonStr
+    }).then(function(){
+        alert("✅ ফোনে ব্যাকআপ ডাউনলোড হয়েছে এবং গুগল ড্রাইভের Madrasa_Backups ফোল্ডারেও সেভ হয়েছে!");
+    }).catch(function(err){
+        alert("⚠️ ফোনে ডাউনলোড হয়েছে, কিন্তু গুগল ড্রাইভে সেভ হতে সমস্যা হয়েছে: " + err.message);
+    });
+    }
 </script>
 </body>
 </html>
