@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>আমার খামার ও ঋণের হিসাব</title>
+    <title>আমার হিসাব খাতা</title>
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { margin: 0; background: #12151c; color: #e4e6eb; }
@@ -11,23 +11,28 @@
         .login-box { background: #1e222d; padding: 30px; border-radius: 12px; width: 100%; max-width: 380px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
         .login-box h2 { text-align: center; margin-bottom: 20px; color: #4da6ff; }
         input, select { width: 100%; padding: 12px; margin: 8px 0; border-radius: 6px; border: 1px solid #3a3f4b; background: #2a2f3d; color: #fff; font-size: 15px; }
-        button { width: 100%; padding: 12px; margin-top: 10px; border: none; border-radius: 6px; background: #1a73e8; color: white; font-size: 16px; font-weight: bold; cursor: pointer; }
-        button:hover { background: #1557b0; }
+        button { width: 100%; padding: 12px; margin-top: 10px; border: none; border-radius: 6px; background: #1a73e8; color: white; font-size: 15px; font-weight: bold; cursor: pointer; }
         .btn-danger { background: #d93025; padding: 6px 10px; font-size: 13px; width: auto; margin: 0; }
-        .btn-add { background: #0f9d58; margin-bottom: 15px; }
-        #app-screen { display: none; padding-bottom: 50px; }
-        header { background: #1e222d; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2e3440; position: sticky; top: 0; z-index: 100; }
-        header h3 { margin: 0; color: #4da6ff; }
-        .logout-btn { background: #d93025; width: auto; padding: 6px 12px; margin: 0; font-size: 14px; }
+        .btn-add { background: #0f9d58; margin-bottom: 10px; }
+        .btn-sm { width: auto; padding: 6px 12px; font-size: 13px; margin: 0; background: #2e3440; }
+        #app-screen { display: none; padding-bottom: 60px; }
+        header { background: #1e222d; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2e3440; position: sticky; top: 0; z-index: 100; }
+        header h3 { margin: 0; color: #4da6ff; font-size: 18px; }
+        .logout-btn { background: #d93025; width: auto; padding: 6px 12px; margin: 0; font-size: 13px; }
         .tabs { display: flex; overflow-x: auto; background: #181b24; border-bottom: 1px solid #2e3440; }
-        .tab-btn { flex: 1; padding: 12px; background: none; border: none; color: #aaa; font-size: 14px; border-radius: 0; margin: 0; white-space: nowrap; }
+        .tab-btn { flex: 0 0 auto; padding: 12px 16px; background: none; border: none; color: #aaa; font-size: 14px; border-radius: 0; margin: 0; white-space: nowrap; }
         .tab-btn.active { color: #4da6ff; border-bottom: 3px solid #4da6ff; font-weight: bold; background: #1e222d; }
         .container { padding: 15px; max-width: 900px; margin: auto; }
         .card { background: #1e222d; padding: 15px; border-radius: 10px; margin-bottom: 15px; }
+        .dash-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 15px; }
+        .dash-card { background: #1e222d; padding: 15px; border-radius: 10px; border-left: 4px solid #4da6ff; cursor: pointer; }
+        .dash-card h4 { margin: 0 0 8px 0; color: #fff; font-size: 15px; }
+        .dash-card p { margin: 3px 0; font-size: 13px; color: #bbb; }
         .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px; text-align: center; }
         .summary-item { background: #262b38; padding: 10px; border-radius: 8px; }
         .summary-item span { display: block; font-size: 12px; color: #aaa; }
         .summary-item strong { font-size: 16px; color: #4da6ff; }
+        .cat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; background: #1e222d; padding: 10px 15px; border-radius: 8px; }
         .table-responsive { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
         th, td { border: 1px solid #323846; padding: 10px 8px; text-align: left; }
@@ -38,7 +43,6 @@
     </style>
 </head>
 <body>
-
 <div id="login-screen">
     <div class="login-box">
         <h2>হিসাব খাতা লগইন</h2>
@@ -51,62 +55,52 @@
 
 <div id="app-screen">
     <header>
-        <h3>আমার হিসাব</h3>
+        <h3>আমার হিসাব খাতা</h3>
         <button class="logout-btn" onclick="logoutUser()">লগআউট</button>
     </header>
-
-    <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('khamar', this)">শখের খামার</button>
-        <button class="tab-btn" onclick="switchTab('khabar', this)">খাবার ও ঔষধ</button>
-        <button class="tab-btn" onclick="switchTab('dim', this)">ডিমের হিসেব</button>
-        <button class="tab-btn" onclick="switchTab('rin', this)">ঋণের হিসাব</button>
-    </div>
-
+    <div class="tabs" id="tab-bar"></div>
     <div class="container">
-        <div id="tab-khamar" class="tab-content">
-            <div class="summary-grid">
-                <div class="summary-item"><span>মোট খরচ</span><strong id="khamar-exp">0</strong></div>
-                <div class="summary-item"><span>মোট আয়</span><strong id="khamar-inc">0</strong></div>
-                <div class="summary-item"><span>এখনো বাকী</span><strong id="khamar-due">0</strong></div>
+        <div id="view-dashboard">
+            <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <h4 style="margin:0; color:#4da6ff;">সকল হিসাবের ড্যাশবোর্ড</h4>
+                    <small style="color:#aaa;">যেকোনো খাতে ক্লিক করে হিসাব দেখুন</small>
+                </div>
+                <button class="btn-add" style="width:auto; margin:0; padding:8px 14px; font-size:14px;" onclick="createNewCategory()">+ নতুন খাত</button>
             </div>
-            <div class="card">
-                <input type="date" id="kh-date">
-                <input type="text" id="kh-reason" placeholder="বাবদ (যেমন: বীজ ডিম, খাঁচা)">
-                <input type="number" id="kh-exp" placeholder="খরচ (টাকা)">
-                <input type="number" id="kh-inc" placeholder="আয় (টাকা)">
-                <button class="btn-add" onclick="addKhamar()">+ নতুন হিসাব যোগ করুন</button>
-            </div>
-            <div class="table-responsive">
-                <table>
-                    <thead><tr><th>তারিখ</th><th>বাবদ</th><th>খরচ</th><th>আয়</th><th>বাকী</th><th>মুছুন</th></tr></thead>
-                    <tbody id="khamar-list"></tbody>
-                </table>
-            </div>
+            <div class="dash-grid" id="dashboard-cards"></div>
         </div>
 
-        <div id="tab-khabar" class="tab-content" style="display:none;">
+        <div id="view-ledger" style="display:none;">
+            <div class="cat-header">
+                <strong id="ledger-title" style="color:#4da6ff; font-size:16px;"></strong>
+                <div style="display:flex; gap:6px;">
+                    <button class="btn-sm" onclick="renameCurrentTab()">✎ নাম পরিবর্তন</button>
+                    <button class="btn-danger" id="btn-del-cat" style="display:none;" onclick="deleteCurrentTab()">খাত মুছুন</button>
+                </div>
+            </div>
             <div class="summary-grid">
-                <div class="summary-item"><span>মোট খরচ</span><strong id="khabar-exp">0</strong></div>
-                <div class="summary-item"><span>মোট আয়</span><strong id="khabar-inc">0</strong></div>
-                <div class="summary-item"><span>এখনো বাকী</span><strong id="khabar-due">0</strong></div>
+                <div class="summary-item"><span>মোট খরচ</span><strong id="ld-exp">0</strong></div>
+                <div class="summary-item"><span>মোট আয়</span><strong id="ld-inc">0</strong></div>
+                <div class="summary-item"><span>এখনো বাকী</span><strong id="ld-due">0</strong></div>
             </div>
             <div class="card">
-                <input type="date" id="kb-date">
-                <input type="text" id="kb-reason" placeholder="বাবদ (খাবার, ঔষধ, ডিম/হাঁস বিক্রি)">
-                <input type="number" id="kb-exp" placeholder="খরচ">
-                <input type="number" id="kb-inc" placeholder="আয়">
-                <input type="text" id="kb-source" placeholder="টাকার উৎস (যেমন: আম্মু, বড় ভাই)">
-                <button class="btn-add" onclick="addKhabar()">+ নতুন হিসাব যোগ করুন</button>
+                <input type="date" id="ld-date">
+                <input type="text" id="ld-reason" placeholder="বাবদ / বিবরণ">
+                <input type="number" id="ld-in-exp" placeholder="খরচ (টাকা)">
+                <input type="number" id="ld-in-inc" placeholder="আয় (টাকা)">
+                <input type="text" id="ld-in-source" placeholder="টাকার উৎস (ঐচ্ছিক)" style="display:none;">
+                <button class="btn-add" onclick="addLedgerItem()">+ নতুন হিসাব যোগ করুন</button>
             </div>
             <div class="table-responsive">
-                <table>
-                    <thead><tr><th>তারিখ</th><th>বাবদ</th><th>খরচ</th><th>আয়</th><th>বাকী</th><th>উৎস</th><th>মুছুন</th></tr></thead>
-                    <tbody id="khabar-list"></tbody>
-                </table>
+                <table><thead><tr id="ld-thead"></tr></thead><tbody id="ld-list"></tbody></table>
             </div>
         </div>
-
-        <div id="tab-dim" class="tab-content" style="display:none;">
+        <div id="view-dim" style="display:none;">
+            <div class="cat-header">
+                <strong id="dim-title" style="color:#4da6ff; font-size:16px;"></strong>
+                <button class="btn-sm" onclick="renameCurrentTab()">✎ নাম পরিবর্তন</button>
+            </div>
             <div class="summary-grid">
                 <div class="summary-item"><span>মোট ডিম</span><strong id="dim-qty-total">0</strong></div>
                 <div class="summary-item"><span>মোট টাকা</span><strong id="dim-amt-total">0</strong></div>
@@ -121,14 +115,15 @@
                 <button class="btn-add" onclick="addDim()">+ ডিমের হিসাব যোগ করুন</button>
             </div>
             <div class="table-responsive">
-                <table>
-                    <thead><tr><th>তারিখ</th><th>পরিমাণ</th><th>দর</th><th>মোট</th><th>বাবদ</th><th>খাবার</th><th>বাকী</th><th>মুছুন</th></tr></thead>
-                    <tbody id="dim-list"></tbody>
-                </table>
+                <table><thead><tr><th>তারিখ</th><th>পরিমাণ</th><th>দর</th><th>মোট</th><th>বাবদ</th><th>খাবার</th><th>বাকী</th><th>মুছুন</th></tr></thead><tbody id="dim-list"></tbody></table>
             </div>
         </div>
 
-        <div id="tab-rin" class="tab-content" style="display:none;">
+        <div id="view-rin" style="display:none;">
+            <div class="cat-header">
+                <strong id="rin-title" style="color:#4da6ff; font-size:16px;"></strong>
+                <button class="btn-sm" onclick="renameCurrentTab()">✎ নাম পরিবর্তন</button>
+            </div>
             <div class="card">
                 <label>ব্যক্তি নির্বাচন করুন:</label>
                 <div style="display:flex; gap:8px;">
@@ -143,13 +138,11 @@
                     <button style="width:auto; margin:8px 0; padding:0 15px;" onclick="addNewPerson()">+ নতুন নাম</button>
                 </div>
             </div>
-
             <div class="summary-grid">
                 <div class="summary-item"><span>মোট ঋণ</span><strong id="rin-loan">0</strong></div>
                 <div class="summary-item"><span>মোট আদায়</span><strong id="rin-paid">0</strong></div>
                 <div class="summary-item"><span>অবশিষ্ট বাকী</span><strong id="rin-due">0</strong></div>
             </div>
-
             <div class="card">
                 <input type="date" id="rn-date">
                 <input type="number" id="rn-loan" placeholder="ঋণের পরিমাণ">
@@ -157,12 +150,8 @@
                 <input type="text" id="rn-reason" placeholder="বাবদ (যেমন: বিকাশে, ঔষধ, টিকিট)">
                 <button class="btn-add" onclick="addRin()">+ লেনদেন যোগ করুন</button>
             </div>
-
             <div class="table-responsive">
-                <table>
-                    <thead><tr><th>তারিখ</th><th>ঋণ</th><th>আদায়</th><th>বাকী</th><th>বাবদ</th><th>মুছুন</th></tr></thead>
-                    <tbody id="rin-list"></tbody>
-                </table>
+                <table><thead><tr><th>তারিখ</th><th>ঋণ</th><th>আদায়</th><th>বাকী</th><th>বাবদ</th><th>মুছুন</th></tr></thead><tbody id="rin-list"></tbody></table>
             </div>
         </div>
     </div>
@@ -189,14 +178,22 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
     let currentUser = null;
-    let allRinData = {};
-
+    let activeTab = 'dashboard';
+    let tabsConfig = {
+        khamar: { name: 'শখের খামার', type: 'ledger', builtin: true },
+        khabar: { name: 'খাবার ও ঔষধ', type: 'ledger_source', builtin: true },
+        dim: { name: 'ডিমের হিসেব', type: 'dim', builtin: true },
+        rin: { name: 'ঋণের হিসাব', type: 'rin', builtin: true }
+    };
+    let dbCache = {};
     onAuthStateChanged(auth, (user) => {
         if (user) {
             currentUser = user;
             document.getElementById('login-screen').style.display = 'none';
             document.getElementById('app-screen').style.display = 'block';
-            loadAllData();
+            const today = new Date().toISOString().split('T')[0];
+            ['ld-date','dm-date','rn-date'].forEach(id => document.getElementById(id).value = today);
+            initApp();
         } else {
             currentUser = null;
             document.getElementById('login-screen').style.display = 'flex';
@@ -205,145 +202,191 @@
     });
 
     window.loginUser = () => {
-        const email = document.getElementById('email').value;
-        const pass = document.getElementById('password').value;
-        signInWithEmailAndPassword(auth, email, pass).catch(err => {
-            document.getElementById('login-error').innerText = "ইমেইল বা পাসওয়ার্ড ভুল হয়েছে!";
-        });
+        signInWithEmailAndPassword(auth, document.getElementById('email').value, document.getElementById('password').value)
+        .catch(() => document.getElementById('login-error').innerText = "ইমেইল বা পাসওয়ার্ড ভুল হয়েছে!");
     };
-
     window.logoutUser = () => signOut(auth);
 
-    window.switchTab = (tabName, btn) => {
-        document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
-        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-        document.getElementById('tab-' + tabName).style.display = 'block';
-        btn.classList.add('active');
-    };
-    function loadAllData() {
+    function initApp() {
         const uid = currentUser.uid;
-
-        onValue(ref(db, `users/${uid}/khamar`), snap => {
-            const list = document.getElementById('khamar-list');
-            list.innerHTML = '';
-            let tExp = 0, tInc = 0;
-            snap.forEach(child => {
-                const d = child.val();
-                const exp = Number(d.exp || 0), inc = Number(d.inc || 0);
-                const due = exp - inc;
-                tExp += exp; tInc += inc;
-                list.innerHTML += `<tr><td>${d.date}</td><td>${d.reason}</td><td>${exp}</td><td>${inc}</td><td class="${due>0?'pos':'neg'}">${due}</td><td><button class="btn-danger" onclick="delItem('khamar','${child.key}')">X</button></td></tr>`;
-            });
-            document.getElementById('khamar-exp').innerText = tExp;
-            document.getElementById('khamar-inc').innerText = tInc;
-            document.getElementById('khamar-due').innerText = tExp - tInc;
+        onValue(ref(db, `users/${uid}/tabs_meta`), snap => {
+            if (snap.exists()) tabsConfig = snap.val();
+            renderTabs();
+            renderDashboard();
+            if (activeTab !== 'dashboard') openTab(activeTab);
         });
-
-        onValue(ref(db, `users/${uid}/khabar`), snap => {
-            const list = document.getElementById('khabar-list');
-            list.innerHTML = '';
-            let tExp = 0, tInc = 0;
-            snap.forEach(child => {
-                const d = child.val();
-                const exp = Number(d.exp || 0), inc = Number(d.inc || 0);
-                const due = exp - inc;
-                tExp += exp; tInc += inc;
-                list.innerHTML += `<tr><td>${d.date}</td><td>${d.reason}</td><td>${exp}</td><td>${inc}</td><td class="${due>0?'pos':'neg'}">${due}</td><td>${d.source||'-'}</td><td><button class="btn-danger" onclick="delItem('khabar','${child.key}')">X</button></td></tr>`;
-            });
-            document.getElementById('khabar-exp').innerText = tExp;
-            document.getElementById('khabar-inc').innerText = tInc;
-            document.getElementById('khabar-due').innerText = tExp - tInc;
-        });
-
-        onValue(ref(db, `users/${uid}/dim`), snap => {
-            const list = document.getElementById('dim-list');
-            list.innerHTML = '';
-            let tQty = 0, tAmt = 0, tFood = 0;
-            snap.forEach(child => {
-                const d = child.val();
-                const qty = Number(d.qty || 0), rate = Number(d.rate || 0), food = Number(d.food || 0);
-                const total = qty * rate;
-                const net = total - food;
-                tQty += qty; tAmt += total; tFood += food;
-                list.innerHTML += `<tr><td>${d.date}</td><td>${qty}</td><td>${rate}</td><td>${total}</td><td>${d.reason||'-'}</td><td>${food}</td><td>${net}</td><td><button class="btn-danger" onclick="delItem('dim','${child.key}')">X</button></td></tr>`;
-            });
-            document.getElementById('dim-qty-total').innerText = tQty;
-            document.getElementById('dim-amt-total').innerText = tAmt;
-            document.getElementById('dim-net-total').innerText = tAmt - tFood;
-        });
-
-        onValue(ref(db, `users/${uid}/persons`), snap => {
-            if(snap.exists()) {
-                const sel = document.getElementById('person-select');
-                const current = sel.value;
-                sel.innerHTML = '';
-                snap.forEach(c => {
-                    sel.innerHTML += `<option value="${c.val()}">${c.val()}</option>`;
-                });
-                if(current) sel.value = current;
-            }
-        });
-
-        onValue(ref(db, `users/${uid}/rin`), snap => {
-            allRinData = snap.val() || {};
-            renderRin();
+        onValue(ref(db, `users/${uid}`), snap => {
+            dbCache = snap.val() || {};
+            renderDashboard();
+            if (activeTab !== 'dashboard') openTab(activeTab);
         });
     }
-    window.addKhamar = () => {
-        push(ref(db, `users/${currentUser.uid}/khamar`), {
-            date: document.getElementById('kh-date').value,
-            reason: document.getElementById('kh-reason').value,
-            exp: document.getElementById('kh-exp').value,
-            inc: document.getElementById('kh-inc').value
+
+    function renderTabs() {
+        const bar = document.getElementById('tab-bar');
+        bar.innerHTML = `<button class="tab-btn ${activeTab==='dashboard'?'active':''}" onclick="openTab('dashboard')">হোম (ড্যাশবোর্ড)</button>`;
+        Object.keys(tabsConfig).forEach(key => {
+            bar.innerHTML += `<button class="tab-btn ${activeTab===key?'active':''}" onclick="openTab('${key}')">${tabsConfig[key].name}</button>`;
         });
-        document.getElementById('kh-reason').value = ''; document.getElementById('kh-exp').value = ''; document.getElementById('kh-inc').value = '';
+    }
+
+    window.openTab = (key) => {
+        activeTab = key;
+        renderTabs();
+        ['view-dashboard','view-ledger','view-dim','view-rin'].forEach(id => document.getElementById(id).style.display = 'none');
+        if (key === 'dashboard') {
+            document.getElementById('view-dashboard').style.display = 'block';
+            renderDashboard();
+            return;
+        }
+        const cfg = tabsConfig[key];
+        if (!cfg) return openTab('dashboard');
+
+        if (cfg.type === 'dim') {
+            document.getElementById('view-dim').style.display = 'block';
+            document.getElementById('dim-title').innerText = cfg.name;
+            renderDim();
+        } else if (cfg.type === 'rin') {
+            document.getElementById('view-rin').style.display = 'block';
+            document.getElementById('rin-title').innerText = cfg.name;
+            if (dbCache.persons) {
+                const sel = document.getElementById('person-select');
+                const cur = sel.value;
+                sel.innerHTML = dbCache.persons.map(p => `<option value="${p}">${p}</option>`).join('');
+                if (cur) sel.value = cur;
+            }
+            renderRin();
+        } else {
+            document.getElementById('view-ledger').style.display = 'block';
+            document.getElementById('ledger-title').innerText = cfg.name;
+            document.getElementById('btn-del-cat').style.display = cfg.builtin ? 'none' : 'inline-block';
+            document.getElementById('ld-in-source').style.display = cfg.type === 'ledger_source' ? 'block' : 'none';
+            renderLedger(key, cfg.type === 'ledger_source');
+        }
     };
 
-    window.addKhabar = () => {
-        push(ref(db, `users/${currentUser.uid}/khabar`), {
-            date: document.getElementById('kb-date').value,
-            reason: document.getElementById('kb-reason').value,
-            exp: document.getElementById('kb-exp').value,
-            inc: document.getElementById('kb-inc').value,
-            source: document.getElementById('kb-source').value
+    function renderDashboard() {
+        const box = document.getElementById('dashboard-cards');
+        box.innerHTML = '';
+        Object.keys(tabsConfig).forEach(key => {
+            const cfg = tabsConfig[key];
+            const data = dbCache[key] || {};
+            let info = '';
+            if (cfg.type === 'dim') {
+                let qty = 0, net = 0;
+                Object.values(data).forEach(d => { qty += Number(d.qty||0); net += (Number(d.qty||0)*Number(d.rate||0)) - Number(d.food||0); });
+                info = `<p>মোট ডিম: <b>${qty} টি</b></p><p>নীট বাকী: <b>${net} ৳</b></p>`;
+            } else if (cfg.type === 'rin') {
+                let due = 0;
+                Object.values(data).forEach(pObj => Object.values(pObj||{}).forEach(d => due += Number(d.loan||0) - Number(d.paid||0)));
+                info = `<p>মোট পাওনা/বাকী: <b>${due} ৳</b></p>`;
+            } else {
+                let exp = 0, inc = 0;
+                Object.values(data).forEach(d => { exp += Number(d.exp||0); inc += Number(d.inc||0); });
+                info = `<p>খরচ: ${exp} ৳ | আয়: ${inc} ৳</p><p>বাকী: <b>${exp - inc} ৳</b></p>`;
+            }
+            box.innerHTML += `<div class="dash-card" onclick="openTab('${key}')"><h4>${cfg.name}</h4>${info}</div>`;
         });
-        document.getElementById('kb-reason').value = ''; document.getElementById('kb-exp').value = ''; document.getElementById('kb-inc').value = '';
+    }
+
+    window.createNewCategory = () => {
+        const name = prompt("নতুন হিসাবের খাতের নাম লিখুন (যেমন: বাসার বাজার):");
+        if (name && name.trim()) {
+            const id = 'cat_' + Date.now();
+            tabsConfig[id] = { name: name.trim(), type: 'ledger', builtin: false };
+            set(ref(db, `users/${currentUser.uid}/tabs_meta`), tabsConfig);
+            openTab(id);
+        }
     };
+
+    window.renameCurrentTab = () => {
+        const newName = prompt("নতুন নাম লিখুন:", tabsConfig[activeTab].name);
+        if (newName && newName.trim()) {
+            tabsConfig[activeTab].name = newName.trim();
+            set(ref(db, `users/${currentUser.uid}/tabs_meta`), tabsConfig);
+        }
+    };
+
+    window.deleteCurrentTab = () => {
+        if (confirm("আপনি কি এই খাতটি স্থায়ীভাবে মুছে ফেলতে চান?")) {
+            delete tabsConfig[activeTab];
+            remove(ref(db, `users/${currentUser.uid}/${activeTab}`));
+            set(ref(db, `users/${currentUser.uid}/tabs_meta`), tabsConfig);
+            openTab('dashboard');
+        }
+    };
+    function renderLedger(key, hasSource) {
+        document.getElementById('ld-thead').innerHTML = hasSource
+            ? '<tr><th>তারিখ</th><th>বাবদ</th><th>খরচ</th><th>আয়</th><th>বাকী</th><th>উৎস</th><th>মুছুন</th></tr>'
+            : '<tr><th>তারিখ</th><th>বাবদ</th><th>খরচ</th><th>আয়</th><th>বাকী</th><th>মুছুন</th></tr>';
+        const list = document.getElementById('ld-list');
+        list.innerHTML = '';
+        let tExp = 0, tInc = 0;
+        const data = dbCache[key] || {};
+        Object.keys(data).forEach(id => {
+            const d = data[id];
+            const exp = Number(d.exp||0), inc = Number(d.inc||0), due = exp - inc;
+            tExp += exp; tInc += inc;
+            list.innerHTML += `<tr><td>${d.date}</td><td>${d.reason}</td><td>${exp}</td><td>${inc}</td><td class="${due>0?'pos':'neg'}">${due}</td>${hasSource?`<td>${d.source||'-'}</td>`:''}<td><button class="btn-danger" onclick="delItem('${key}','${id}')">X</button></td></tr>`;
+        });
+        document.getElementById('ld-exp').innerText = tExp;
+        document.getElementById('ld-inc').innerText = tInc;
+        document.getElementById('ld-due').innerText = tExp - tInc;
+    }
+
+    window.addLedgerItem = () => {
+        push(ref(db, `users/${currentUser.uid}/${activeTab}`), {
+            date: document.getElementById('ld-date').value,
+            reason: document.getElementById('ld-reason').value,
+            exp: document.getElementById('ld-in-exp').value,
+            inc: document.getElementById('ld-in-inc').value,
+            source: document.getElementById('ld-in-source').value
+        });
+        ['ld-reason','ld-in-exp','ld-in-inc','ld-in-source'].forEach(id => document.getElementById(id).value = '');
+    };
+
+    function renderDim() {
+        const list = document.getElementById('dim-list');
+        list.innerHTML = '';
+        let tQty = 0, tAmt = 0, tFood = 0;
+        const data = dbCache.dim || {};
+        Object.keys(data).forEach(id => {
+            const d = data[id];
+            const qty = Number(d.qty||0), rate = Number(d.rate||0), food = Number(d.food||0), total = qty*rate, net = total-food;
+            tQty += qty; tAmt += total; tFood += food;
+            list.innerHTML += `<tr><td>${d.date}</td><td>${qty}</td><td>${rate}</td><td>${total}</td><td>${d.reason||'-'}</td><td>${food}</td><td>${net}</td><td><button class="btn-danger" onclick="delItem('dim','${id}')">X</button></td></tr>`;
+        });
+        document.getElementById('dim-qty-total').innerText = tQty;
+        document.getElementById('dim-amt-total').innerText = tAmt;
+        document.getElementById('dim-net-total').innerText = tAmt - tFood;
+    }
 
     window.addDim = () => {
         push(ref(db, `users/${currentUser.uid}/dim`), {
-            date: document.getElementById('dm-date').value,
-            qty: document.getElementById('dm-qty').value,
-            rate: document.getElementById('dm-rate').value,
-            reason: document.getElementById('dm-reason').value,
+            date: document.getElementById('dm-date').value, qty: document.getElementById('dm-qty').value,
+            rate: document.getElementById('dm-rate').value, reason: document.getElementById('dm-reason').value,
             food: document.getElementById('dm-food').value
         });
-        document.getElementById('dm-qty').value = ''; document.getElementById('dm-food').value = '';
+        ['dm-qty','dm-food','dm-reason'].forEach(id => document.getElementById(id).value = '');
     };
 
     window.addNewPerson = () => {
         const name = prompt("নতুন ব্যক্তির নাম লিখুন:");
-        if(name) {
+        if (name) {
             const sel = document.getElementById('person-select');
-            const opt = document.createElement('option');
-            opt.value = name; opt.innerText = name;
-            sel.appendChild(opt);
-            sel.value = name;
             const list = Array.from(sel.options).map(o => o.value);
+            list.push(name);
             set(ref(db, `users/${currentUser.uid}/persons`), list);
-            renderRin();
         }
     };
 
     window.addRin = () => {
         const person = document.getElementById('person-select').value;
         push(ref(db, `users/${currentUser.uid}/rin/${person}`), {
-            date: document.getElementById('rn-date').value,
-            loan: document.getElementById('rn-loan').value,
-            paid: document.getElementById('rn-paid').value,
-            reason: document.getElementById('rn-reason').value
+            date: document.getElementById('rn-date').value, loan: document.getElementById('rn-loan').value,
+            paid: document.getElementById('rn-paid').value, reason: document.getElementById('rn-reason').value
         });
-        document.getElementById('rn-loan').value = ''; document.getElementById('rn-paid').value = ''; document.getElementById('rn-reason').value = '';
+        ['rn-loan','rn-paid','rn-reason'].forEach(id => document.getElementById(id).value = '');
     };
 
     window.renderRin = () => {
@@ -351,25 +394,20 @@
         const list = document.getElementById('rin-list');
         list.innerHTML = '';
         let tLoan = 0, tPaid = 0;
-        const pData = allRinData[person] || {};
-        Object.keys(pData).forEach(key => {
-            const d = pData[key];
-            const loan = Number(d.loan || 0), paid = Number(d.paid || 0);
-            const due = loan - paid;
+        const pData = (dbCache.rin || {})[person] || {};
+        Object.keys(pData).forEach(id => {
+            const d = pData[id];
+            const loan = Number(d.loan||0), paid = Number(d.paid||0), due = loan - paid;
             tLoan += loan; tPaid += paid;
-            list.innerHTML += `<tr><td>${d.date}</td><td>${loan}</td><td>${paid}</td><td class="${due>0?'pos':'neg'}">${due}</td><td>${d.reason||'-'}</td><td><button class="btn-danger" onclick="delRin('${person}','${key}')">X</button></td></tr>`;
+            list.innerHTML += `<tr><td>${d.date}</td><td>${loan}</td><td>${paid}</td><td class="${due>0?'pos':'neg'}">${due}</td><td>${d.reason||'-'}</td><td><button class="btn-danger" onclick="delRin('${person}','${id}')">X</button></td></tr>`;
         });
         document.getElementById('rin-loan').innerText = tLoan;
         document.getElementById('rin-paid').innerText = tPaid;
         document.getElementById('rin-due').innerText = tLoan - tPaid;
     };
 
-    window.delItem = (path, key) => {
-        if(confirm("আপনি কি এটি মুছে ফেলতে চান?")) remove(ref(db, `users/${currentUser.uid}/${path}/${key}`));
-    };
-    window.delRin = (person, key) => {
-        if(confirm("আপনি কি এটি মুছে ফেলতে চান?")) remove(ref(db, `users/${currentUser.uid}/rin/${person}/${key}`));
-    };
+    window.delItem = (path, key) => { if (confirm("মুছে ফেলতে চান?")) remove(ref(db, `users/${currentUser.uid}/${path}/${key}`)); };
+    window.delRin = (person, key) => { if (confirm("মুছে ফেলতে চান?")) remove(ref(db, `users/${currentUser.uid}/rin/${person}/${key}`)); };
 </script>
 </body>
 </html>
