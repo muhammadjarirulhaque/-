@@ -1,488 +1,367 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>আমার হিসাব খাতা</title>
-    <style>
-        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { margin: 0; background: #12151c; color: #e4e6eb; }
-        #login-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; padding: 20px; }
-        .login-box { background: #1e222d; padding: 30px; border-radius: 12px; width: 100%; max-width: 380px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
-        .login-box h2 { text-align: center; margin-bottom: 20px; color: #4da6ff; }
-        input, select { width: 100%; padding: 12px; margin: 8px 0; border-radius: 6px; border: 1px solid #3a3f4b; background: #2a2f3d; color: #fff; font-size: 15px; }
-        button { width: 100%; padding: 12px; margin-top: 10px; border: none; border-radius: 6px; background: #1a73e8; color: white; font-size: 15px; font-weight: bold; cursor: pointer; }
-        .btn-danger { background: #d93025; padding: 6px 9px; font-size: 12px; width: auto; margin: 2px; }
-        .btn-edit { background: #f59e0b; color: #000; padding: 6px 9px; font-size: 12px; width: auto; margin: 2px; }
-        .btn-add { background: #0f9d58; margin-bottom: 10px; }
-        .btn-sm { width: auto; padding: 7px 11px; font-size: 13px; margin: 0; background: #2e3440; }
-        #app-screen { display: none; padding-bottom: 60px; }
-        header { background: #1e222d; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2e3440; position: sticky; top: 0; z-index: 100; }
-        header h3 { margin: 0; color: #4da6ff; font-size: 18px; }
-        .logout-btn { background: #d93025; width: auto; padding: 6px 12px; margin: 0; font-size: 13px; }
-        .tabs { display: flex; overflow-x: auto; background: #181b24; border-bottom: 1px solid #2e3440; }
-        .tab-btn { flex: 0 0 auto; padding: 12px 16px; background: none; border: none; color: #aaa; font-size: 14px; border-radius: 0; margin: 0; white-space: nowrap; }
-        .tab-btn.active { color: #4da6ff; border-bottom: 3px solid #4da6ff; font-weight: bold; background: #1e222d; }
-        .sub-tabs { display: flex; gap: 8px; margin-bottom: 15px; overflow-x: auto; }
-        .sub-btn { flex: 1; padding: 10px; background: #262b38; border: 1px solid #3a3f4b; color: #ccc; border-radius: 8px; font-size: 13px; margin: 0; white-space: nowrap; }
-        .sub-btn.active { background: #1a73e8; color: #fff; border-color: #1a73e8; }
-        .container { padding: 15px; max-width: 900px; margin: auto; }
-        .card { background: #1e222d; padding: 15px; border-radius: 10px; margin-bottom: 15px; }
-        .dash-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 15px; }
-        .dash-card { background: #1e222d; padding: 15px; border-radius: 10px; border-left: 4px solid #4da6ff; cursor: pointer; }
-        .dash-card h4 { margin: 0 0 8px 0; color: #fff; font-size: 15px; }
-        .dash-card p { margin: 3px 0; font-size: 13px; color: #bbb; }
-        .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px; text-align: center; }
-        .summary-item { background: #262b38; padding: 10px; border-radius: 8px; }
-        .summary-item span { display: block; font-size: 12px; color: #aaa; }
-        .summary-item strong { font-size: 16px; color: #4da6ff; }
-        .cat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; background: #1e222d; padding: 10px 15px; border-radius: 8px; }
-        .table-responsive { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-        th, td { border: 1px solid #323846; padding: 8px 6px; text-align: left; }
-        th { background: #262b38; color: #4da6ff; }
-        tr:nth-child(even) { background: #191c26; }
-        .neg { color: #4caf50; font-weight: bold; }
-        .pos { color: #ff6b6b; font-weight: bold; }
-        .person-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>খামার ও ব্যক্তিগত হিসাব</title>
+<style>
+body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; background: #f1f5f9; color: #1e293b; }
+#lock, #pLockModal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(6px); display: flex; justify-content: center; align-items: center; z-index: 999; padding: 15px; box-sizing: border-box; }
+#pLockModal { display: none; z-index: 1005; }
+.lbox { background: white; padding: 28px 20px; border-radius: 16px; width: 100%; max-width: 350px; text-align: center; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); }
+.lbox h2 { margin: 0 0 6px 0; color: #047857; font-size: 20px; }
+.lbox p.sub { font-size: 13px; color: #64748b; margin: 0 0 18px 0; }
+.lbox input[type="email"], .lbox input[type="password"] { width: 100%; padding: 11px; margin-bottom: 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; box-sizing: border-box; outline: none; }
+.btn-main { background: #047857; color: white; width: 100%; padding: 11px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; margin-bottom: 10px; }
+.btn-row { display: flex; gap: 8px; }
+.btn-sub { flex: 1; background: #047857; color: white; padding: 9px 6px; border: none; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; }
+.top { background: #047857; color: white; padding: 14px; text-align: center; }
+.top h2 { margin: 0 0 4px 0; font-size: 20px; }
+.btn { padding: 7px 10px; border: none; border-radius: 5px; color: white; font-weight: bold; margin: 2px; font-size: 12px; cursor: pointer; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; padding: 12px; }
+.card { background: white; padding: 10px; border-radius: 6px; border-left: 4px solid #047857; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.card small { color: #475569; display: block; font-size: 11px; font-weight: 600; margin-bottom: 3px; }
+.card b { font-size: 16px; color: #047857; }
+.tabs { display: flex; gap: 6px; padding: 0 12px; overflow-x: auto; margin-top: 10px; }
+.tab { flex: 1; padding: 10px; background: white; border: 2px solid #047857; color: #047857; font-weight: bold; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.tab.active { background: #047857; color: white; }
+.box { display: none; background: white; margin: 12px; padding: 12px; border-radius: 8px; overflow-x: auto; }
+.box.active { display: block; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+th, td { border: 1px solid #cbd5e1; padding: 6px; text-align: center; white-space: nowrap; }
+th { background: #047857; color: white; }
+input, select { padding: 6px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 12px; }
+@media print { .noprint, .top, .tabs { display: none !important; } .box { display: block !important; margin: 0; padding: 0; } }
+</style>
 </head>
 <body>
-<div id="login-screen">
-    <div class="login-box">
-        <h2>হিসাব খাতা লগইন</h2>
-        <input type="email" id="email" placeholder="আপনার ইমেইল দিন">
-        <input type="password" id="password" placeholder="পাসওয়ার্ড দিন">
-        <button onclick="loginUser()">লগইন করুন</button>
-        <p id="login-error" style="color: #ff6b6b; text-align: center; font-size: 14px;"></p>
+<div id="lock">
+    <div class="lbox">
+        <h2>🌾 খামার ও ব্যক্তিগত হিসাব</h2>
+        <p class="sub">খামার পরিচালনার জন্য লগইন করুন</p>
+        <input type="email" id="uEmail" placeholder="ইমেইল ঠিকানা">
+        <input type="password" id="uPass" placeholder="পাসওয়ার্ড">
+        <button class="btn-main" id="btnLogin">লগইন করুন</button>
+        <div class="btn-row">
+            <button class="btn-sub" id="btnReg">নতুন অ্যাকাউন্ট</button>
+            <button class="btn-sub" style="background:#065f46;" id="btnReset">পাসওয়ার্ড রিসেট</button>
+        </div>
+        <p id="authMsg" style="font-size:12px; color:#dc2626; margin-top:10px; margin-bottom:0;"></p>
     </div>
 </div>
 
-<div id="app-screen">
-    <header>
-        <h3>আমার হিসাব খাতা</h3>
-        <button class="logout-btn" onclick="logoutUser()">লগআউট</button>
-    </header>
-    <div class="tabs" id="tab-bar"></div>
-    <div class="container">
-        <div id="view-dashboard">
-            <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-                <div>
-                    <h4 style="margin:0; color:#4da6ff;">হোম ড্যাশবোর্ড</h4>
-                    <small style="color:#aaa;">যেকোনো খাতে ক্লিক করে ভেতরে ঢুকুন</small>
-                </div>
-                <button class="btn-add" style="width:auto; margin:0; padding:8px 14px; font-size:14px;" onclick="createNewCategory()">+ নতুন খাত</button>
-            </div>
-            <div class="dash-grid" id="dashboard-cards"></div>
-        </div>
-        <div id="view-farm" style="display:none;">
-            <div class="cat-header">
-                <strong id="farm-main-title" style="color:#4da6ff; font-size:16px;"></strong>
-                <button class="btn-sm" onclick="renameMainTab('farm_group')">✎ শিরোনাম বদলান</button>
-            </div>
-            <div class="sub-tabs" id="farm-sub-bar"></div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                <span id="farm-sub-title" style="font-weight:bold; color:#fff;"></span>
-                <button class="btn-sm" onclick="renameSubTab()">✎ এই ভাগের নাম বদলান</button>
-            </div>
-            <div id="farm-ledger-area">
-                <div class="summary-grid">
-                    <div class="summary-item"><span>মোট খরচ</span><strong id="f-exp">0</strong></div>
-                    <div class="summary-item"><span>মোট আয়</span><strong id="f-inc">0</strong></div>
-                    <div class="summary-item"><span>এখনো বাকী</span><strong id="f-due">0</strong></div>
-                </div>
-                <div class="card">
-                    <input type="date" id="f-date">
-                    <input type="text" id="f-reason" placeholder="বাবদ / বিবরণ">
-                    <input type="number" id="f-in-exp" placeholder="খরচ (টাকা)">
-                    <input type="number" id="f-in-inc" placeholder="আয় (টাকা)">
-                    <input type="text" id="f-in-source" placeholder="টাকার উৎস (যেমন: আম্মু, বড় ভাই)" style="display:none;">
-                    <button class="btn-add" id="f-save-btn" onclick="addFarmItem()">+ হিসাব যোগ করুন</button>
-                    <button class="btn-sm" id="f-cancel-btn" style="display:none; width:100%; background:#555;" onclick="cancelEdit()">বাতিল করুন</button>
-                </div>
-                <div class="table-responsive">
-                    <table><thead><tr id="f-thead"></tr></thead><tbody id="f-list"></tbody></table>
-                </div>
-            </div>
-            <div id="farm-dim-area" style="display:none;">
-                <div class="summary-grid">
-                    <div class="summary-item"><span>মোট ডিম</span><strong id="dim-qty-total">0</strong></div>
-                    <div class="summary-item"><span>মোট টাকা</span><strong id="dim-amt-total">0</strong></div>
-                    <div class="summary-item"><span>খাবার বাদে বাকী</span><strong id="dim-net-total">0</strong></div>
-                </div>
-                <div class="card">
-                    <input type="date" id="dm-date">
-                    <input type="number" id="dm-qty" placeholder="ডিমের পরিমাণ (টি)">
-                    <input type="number" id="dm-rate" placeholder="দর (প্রতি ডিম)" value="15">
-                    <input type="text" id="dm-reason" placeholder="বাবদ">
-                    <input type="number" id="dm-food" placeholder="এই মাসে খাবার খরচ (যদি থাকে)">
-                    <button class="btn-add" id="dm-save-btn" onclick="addDim()">+ ডিমের হিসাব যোগ করুন</button>
-                    <button class="btn-sm" id="dm-cancel-btn" style="display:none; width:100%; background:#555;" onclick="cancelEdit()">বাতিল করুন</button>
-                </div>
-                <div class="table-responsive">
-                    <table><thead><tr><th>তারিখ</th><th>পরিমাণ</th><th>দর</th><th>মোট</th><th>বাবদ</th><th>খাবার</th><th>বাকী</th><th>অ্যাকশন</th></tr></thead><tbody id="dim-list"></tbody></table>
-                </div>
-            </div>
-        </div>
-        <div id="view-rin" style="display:none;">
-            <div class="cat-header">
-                <strong id="rin-title" style="color:#4da6ff; font-size:16px;"></strong>
-                <button class="btn-sm" onclick="renameMainTab('rin')">✎ নাম পরিবর্তন</button>
-            </div>
-            <div class="card">
-                <label>ব্যক্তি নির্বাচন করুন (উপরের নাম আগে আদায়ের তালিকায় থাকবে):</label>
-                <div style="display:flex; gap:8px;">
-                    <select id="person-select" onchange="cancelEdit(); renderRin();">
-                        <option value="বড় ভাই">বড় ভাই</option>
-                        <option value="জুহাইর">জুহাইর</option>
-                        <option value="দিহান">দিহান</option>
-                        <option value="শরীফ">শরীফ</option>
-                        <option value="বড়াম্মু">বড়াম্মু</option>
-                        <option value="মেজো খালা">মেজো খালা</option>
-                    </select>
-                    <button style="width:auto; margin:8px 0; padding:0 14px;" onclick="addNewPerson()">+ নতুন নাম</button>
-                </div>
-                <div class="person-tools">
-                    <button class="btn-sm" style="background:#0f9d58;" onclick="movePerson(-1)">⬆️ উপরে নিন</button>
-                    <button class="btn-sm" style="background:#1a73e8;" onclick="movePerson(1)">⬇️ নিচে নিন</button>
-                    <button class="btn-sm" style="background:#f59e0b; color:#000;" onclick="renamePerson()">✎ নাম এডিট</button>
-                    <button class="btn-sm" style="background:#d93025;" onclick="deletePerson()">🗑️ নাম ডিলিট</button>
-                </div>
-            </div>
-            <div class="summary-grid">
-                <div class="summary-item"><span>মোট ঋণ</span><strong id="rin-loan">0</strong></div>
-                <div class="summary-item"><span>মোট আদায়</span><strong id="rin-paid">0</strong></div>
-                <div class="summary-item"><span>অবশিষ্ট বাকী</span><strong id="rin-due">0</strong></div>
-            </div>
-            <div class="card">
-                <input type="date" id="rn-date">
-                <input type="number" id="rn-loan" placeholder="ঋণের পরিমাণ">
-                <input type="number" id="rn-paid" placeholder="আদায়">
-                <input type="text" id="rn-reason" placeholder="বাবদ (যেমন: বিকাশে, ঔষধ, টিকিট)">
-                <button class="btn-add" id="rn-save-btn" onclick="addRin()">+ লেনদেন যোগ করুন</button>
-                <button class="btn-sm" id="rn-cancel-btn" style="display:none; width:100%; background:#555;" onclick="cancelEdit()">বাতিল করুন</button>
-            </div>
-            <div class="table-responsive">
-                <table><thead><tr><th>তারিখ</th><th>ঋণ</th><th>আদায়</th><th>বাকী</th><th>বাবদ</th><th>অ্যাকশন</th></tr></thead><tbody id="rin-list"></tbody></table>
-            </div>
-        </div>
+<div id="pLockModal">
+    <div class="lbox">
+        <h2 id="pLockTitle" style="color:#7c3aed;">🔐 ব্যক্তিগত হিসাব লক</h2>
+        <p id="pLockSub" class="sub">আপনার গোপন পিন বা পাসওয়ার্ড দিন</p>
+        <input type="password" id="pPinInput" placeholder="গোপন পাসওয়ার্ড লিখুন">
+        <button class="btn-main" style="background:#7c3aed;" onclick="verifyPrivatePin()">আনলক করুন</button>
+        <button class="btn-sub" style="background:#64748b; width:100%;" onclick="closePrivateModal()">ফিরে যান</button>
+        <p id="pLockMsg" style="font-size:12px; color:#dc2626; margin-top:8px; margin-bottom:0;"></p>
+    </div>
+</div>
+<div class="top">
+    <h2 id="fName">আমার কৃষি ও পোল্ট্রি খামার</h2>
+    <p id="fAddr" style="margin:0 0 10px 0; font-size:12px;">সঠিক হিসাব, সমৃদ্ধ খামার</p>
+    <button class="btn" style="background:#f59e0b;" onclick="editFarmName()">✏️ নাম এডিট</button>
+    <button class="btn" style="background:#10b981;" onclick="saveAll()">☁️ ক্লাউড সেভ</button>
+    <button class="btn" style="background:#3b82f6;" onclick="window.print()">🖨️ প্রিন্ট</button>
+    <button class="btn" style="background:#dc2626;" onclick="logoutUser()">🚪 লগআউট</button>
+</div>
 
-        <div id="view-custom" style="display:none;">
-            <div class="cat-header">
-                <strong id="custom-title" style="color:#4da6ff; font-size:16px;"></strong>
-                <div style="display:flex; gap:6px;">
-                    <button class="btn-sm" onclick="renameMainTab(activeTab)">✎ নাম পরিবর্তন</button>
-                    <button class="btn-danger" onclick="deleteCustomTab()">খাত মুছুন</button>
-                </div>
-            </div>
-            <div class="summary-grid">
-                <div class="summary-item"><span>মোট খরচ</span><strong id="c-exp">0</strong></div>
-                <div class="summary-item"><span>মোট আয়</span><strong id="c-inc">0</strong></div>
-                <div class="summary-item"><span>অবশিষ্ট বাকী</span><strong id="c-due">0</strong></div>
-            </div>
-            <div class="card">
-                <input type="date" id="c-date">
-                <input type="text" id="c-reason" placeholder="বাবদ / বিবরণ">
-                <input type="number" id="c-in-exp" placeholder="খরচ (টাকা)">
-                <input type="number" id="c-in-inc" placeholder="আয় (টাকা)">
-                <button class="btn-add" id="c-save-btn" onclick="addCustomItem()">+ নতুন হিসাব যোগ করুন</button>
-                <button class="btn-sm" id="c-cancel-btn" style="display:none; width:100%; background:#555;" onclick="cancelEdit()">বাতিল করুন</button>
-            </div>
-            <div class="table-responsive">
-                <table><thead><tr><th>তারিখ</th><th>বাবদ</th><th>খরচ</th><th>আয়</th><th>বাকী</th><th>অ্যাকশন</th></tr></thead><tbody id="c-list"></tbody></table>
-            </div>
+<div class="tabs">
+    <button class="tab active" id="tabFarm" onclick="openTab('bFarm', this)">🐄 খামারের হিসাব</button>
+    <button class="tab" id="tabDue" onclick="openTab('bDue', this)">📒 বাকি / দেনা-পাওনা</button>
+    <button class="tab" id="tabPriv" style="border-color:#7c3aed; color:#7c3aed;" onclick="requestPrivateTab()">🔒 ব্যক্তিগত হিসাব</button>
+</div>
+<div id="bFarm" class="box active">
+    <div class="cards" style="padding:0 0 10px 0;">
+        <div class="card"><small>খামারের মোট আয় / বিক্রি</small><b id="fIn">৳ ০</b></div>
+        <div class="card" style="border-color:#dc2626;"><small>খামারের মোট খরচ (খাদ্য/ওষুধ)</small><b id="fOut" style="color:#dc2626;">৳ ০</b></div>
+        <div class="card" style="border-color:#2563eb;"><small>খামারের নিট লাভ / স্থিতি</small><b id="fBal" style="color:#2563eb;">৳ ০</b></div>
+    </div>
+    <div class="noprint" style="display:flex; flex-wrap:wrap; gap:6px; background:#f0fdf4; padding:10px; border-radius:6px;">
+        <select id="fType"><option value="in">আয় (বিক্রি)</option><option value="out">ব্যয় (খরচ)</option></select>
+        <input type="text" id="fDesc" placeholder="বিবরণ (যেমন: খাদ্য ক্রয়, ডিম বিক্রি)">
+        <input type="number" id="fAmt" placeholder="টাকা">
+        <button class="btn" style="background:#047857;" onclick="addFarmTx()">+ যোগ করুন</button>
+    </div>
+    <table id="tFarm"></table>
+</div>
+
+<div id="bDue" class="box">
+    <div class="noprint" style="display:flex; flex-wrap:wrap; gap:6px; background:#fefce8; padding:10px; border-radius:6px;">
+        <select id="dType"><option value="pabo">পাবো (বাকি বিক্রি)</option><option value="dibo">দিবো (বাকি ক্রয়)</option></select>
+        <input type="text" id="dPerson" placeholder="ব্যক্তি বা দোকানের নাম">
+        <input type="text" id="dNote" placeholder="বিবরণ">
+        <input type="number" id="dAmt" placeholder="টাকা">
+        <button class="btn" style="background:#d97706;" onclick="addDueTx()">+ যোগ করুন</button>
+    </div>
+    <table id="tDue"></table>
+</div>
+<div id="bPriv" class="box" style="border:2px solid #7c3aed;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; background:#f5f3ff; padding:8px 12px; border-radius:6px;">
+        <b style="color:#7c3aed;">🔐 ব্যক্তিগত গোপন হিসাব (শুধুমাত্র আপনার জন্য)</b>
+        <div class="noprint">
+            <button class="btn" style="background:#7c3aed;" onclick="changePrivatePin()">🔑 পাসওয়ার্ড পরিবর্তন</button>
+            <button class="btn" style="background:#dc2626;" onclick="lockPrivateNow()">🔒 লক করুন</button>
         </div>
     </div>
+    <div class="cards" style="padding:0 0 10px 0;">
+        <div class="card" style="border-color:#7c3aed;"><small>ব্যক্তিগত মোট জমা / আয়</small><b id="pIn" style="color:#7c3aed;">৳ ০</b></div>
+        <div class="card" style="border-color:#dc2626;"><small>ব্যক্তিগত মোট খরচ</small><b id="pOut" style="color:#dc2626;">৳ ০</b></div>
+        <div class="card" style="border-color:#047857;"><small>ব্যক্তিগত হাতে জমা (স্থিতি)</small><b id="pBal">৳ ০</b></div>
+    </div>
+    <div class="noprint" style="display:flex; flex-wrap:wrap; gap:6px; background:#f5f3ff; padding:10px; border-radius:6px;">
+        <select id="pType"><option value="in">ব্যক্তিগত আয় / জমা</option><option value="out">ব্যক্তিগত খরচ</option></select>
+        <input type="text" id="pDesc" placeholder="বিবরণ">
+        <input type="number" id="pAmt" placeholder="টাকা">
+        <button class="btn" style="background:#7c3aed;" onclick="addPrivTx()">+ যোগ করুন</button>
+    </div>
+    <table id="tPriv"></table>
 </div>
 <script>
 var cdnHost = ["www", "gstatic", "com"].join(".");
 var cdnPath = "/firebasejs/8.10.1/";
-["firebase-app.js", "firebase-auth.js", "firebase-database.js"].forEach(function(f) {
-    document.write('<scr' + 'ipt src="https://' + cdnHost + cdnPath + f + '"></scr' + 'ipt>');
+["firebase-app.js", "firebase-auth.js", "firebase-database.js"].forEach(function(file) {
+    document.write('<scr' + 'ipt src="https://' + cdnHost + cdnPath + file + '"></scr' + 'ipt>');
 });
 </script>
 <script>
+var authHost = ["madrasharsss", "firebaseapp", "com"].join(".");
+var dbHost = ["madrasharsss-default-rtdb", "firebaseio", "com"].join(".");
+var storeHost = ["madrasharsss", "firebasestorage", "app"].join(".");
+
 var firebaseConfig = {
-    apiKey: "AIzaSyD4imYXP0SLsNhkBkuKg1HeBAs1filj0bM",
-    authDomain: ["amar-3a91b", "firebaseapp", "com"].join("."),
-    databaseURL: "https://" + ["amar-3a91b-default-rtdb", "firebaseio", "com"].join("."),
-    projectId: "amar-3a91b",
-    storageBucket: "amar-3a91b.firebasestorage.app",
-    messagingSenderId: "342347485020",
-    appId: "1:342347485020:web:e55b5c3f9b82a5b3b9fb99"
+  apiKey: "AIzaSyDRZ7-RwEA-RyYauUVupREsPxSqWtIXrno",
+  authDomain: authHost,
+  databaseURL: "https://" + dbHost,
+  projectId: "madrasharsss",
+  storageBucket: storeHost,
+  messagingSenderId: "141839336137",
+  appId: "1:141839336137:web:6f24f05dfd8e7b00d64318"
 };
+
 firebase.initializeApp(firebaseConfig);
 var auth = firebase.auth();
-var db = firebase.database();
-var currentUser = null, activeTab = 'dashboard', activeFarmSub = 'khamar', editState = null, dbCache = {};
-var meta = {
-    mainTabs: { farm_group: { name: 'খামারের আয়-ব্যয়', builtin: true }, rin: { name: 'ঋণের হিসাব', builtin: true } },
-    farmSubs: { khamar: 'শখের খামার', khabar: 'খাবার খরচ ও ঔষধ', dim: 'ডিমের হিসাব' }
-};
+var database = firebase.database();
+var currentUser = null;
+var isPrivUnlocked = false;
 
-function fmtDate(d) {
-    if (!d || d.indexOf('-') === -1) return d || '-';
-    var p = d.split('-');
-    return p.length === 3 ? (p[2] + '-' + p[1] + '-' + p[0]) : d;
+function getDefaultFarmDB(){
+    return {
+        name: "আমার কৃষি ও পোল্ট্রি খামার",
+        addr: "সঠিক হিসাব, সমৃদ্ধ খামার",
+        privPin: "",
+        farmTx: [],
+        dueTx: [],
+        privTx: []
+    };
 }
-function resetDates() {
-    var today = new Date().toISOString().split('T')[0];
-    ['f-date','dm-date','rn-date','c-date'].forEach(function(id) { document.getElementById(id).value = today; });
-}
-
+var db = getDefaultFarmDB();
 auth.onAuthStateChanged(function(user) {
-    if (user) {
-        currentUser = user;
-        document.getElementById('login-screen').style.display = 'none';
-        document.getElementById('app-screen').style.display = 'block';
-        resetDates();
-        initApp();
-    } else {
-        currentUser = null;
-        document.getElementById('login-screen').style.display = 'flex';
-        document.getElementById('app-screen').style.display = 'none';
-    }
+    if (user) { currentUser = user; document.getElementById('lock').style.display = 'none'; loadCloudData(); }
+    else { currentUser = null; isPrivUnlocked = false; document.getElementById('lock').style.display = 'flex'; }
 });
 
-function loginUser() {
-    var em = document.getElementById('email').value.trim();
-    var pw = document.getElementById('password').value;
-    var err = document.getElementById('login-error');
-    if (!em || !pw) { err.innerText = "ইমেইল এবং পাসওয়ার্ড দিন!"; return; }
-    err.style.color = "#4da6ff"; err.innerText = "লগইন হচ্ছে...";
-    auth.signInWithEmailAndPassword(em, pw).catch(function(e) {
-        err.style.color = "#ff6b6b"; err.innerText = "ভুল ইমেইল বা পাসওয়ার্ড!";
-    });
-}
-function logoutUser() { auth.signOut(); }
-function initApp() {
-    var uid = currentUser.uid;
-    db.ref('users/' + uid + '/app_meta_v2').on('value', function(snap) {
-        if (snap.exists()) meta = snap.val();
-        renderAllViews();
-    });
-    db.ref('users/' + uid).on('value', function(snap) {
-        dbCache = snap.val() || {};
-        renderAllViews();
+document.getElementById('btnLogin').onclick = function(){
+    var email = document.getElementById('uEmail').value.trim(), pass = document.getElementById('uPass').value, msg = document.getElementById('authMsg');
+    if(!email || !pass){ msg.innerText = "ইমেইল এবং পাসওয়ার্ড দিন!"; return; }
+    msg.style.color = "#047857"; msg.innerText = "লগইন হচ্ছে...";
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(function() {
+        return auth.signInWithEmailAndPassword(email, pass);
+    }).catch(function(err) { msg.style.color = "#dc2626"; msg.innerText = "ভুল ইমেইল বা পাসওয়ার্ড!"; });
+};
+
+document.getElementById('btnReg').onclick = function(){
+    var email = document.getElementById('uEmail').value.trim(), pass = document.getElementById('uPass').value, msg = document.getElementById('authMsg');
+    if(!email || pass.length < 6){ msg.innerText = "সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন!"; return; }
+    auth.createUserWithEmailAndPassword(email, pass).then(function() { db = getDefaultFarmDB(); saveAll(true); })
+    .catch(function(err) { msg.innerText = err.message; });
+};
+
+document.getElementById('btnReset').onclick = function(){
+    var email = document.getElementById('uEmail').value.trim();
+    if(!email){ alert("উপরে আপনার ইমেইল লিখুন।"); return; }
+    auth.sendPasswordResetEmail(email).then(function() { alert("✅ ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে!"); });
+};
+
+function logoutUser(){ if(confirm("আপনি কি লগআউট করতে চান?")){ isPrivUnlocked = false; auth.signOut(); } }
+
+function loadCloudData(){
+    if(!currentUser) return;
+    database.ref('farms/' + currentUser.uid).once('value').then(function(snapshot) {
+        var data = snapshot.val();
+        if(data){
+            db = data;
+            if(!db.farmTx) db.farmTx = []; if(!db.dueTx) db.dueTx = []; if(!db.privTx) db.privTx = [];
+        } else { db = getDefaultFarmDB(); saveAll(true); }
+        start();
     });
 }
 
-function renderAllViews() {
-    renderMainTabs();
-    if (activeTab === 'dashboard') renderDashboard();
-    else openTab(activeTab, true);
+function saveAll(silent){
+    if(!currentUser) return;
+    database.ref('farms/' + currentUser.uid).set(db).then(function() {
+        if(!silent) alert("✅ সব তথ্য ক্লাউডে সেভ হয়েছে!");
+    });
+}
+function requestPrivateTab() {
+    if (isPrivUnlocked) {
+        openTab('bPriv', document.getElementById('tabPriv'));
+        return;
+    }
+    var modal = document.getElementById('pLockModal');
+    var title = document.getElementById('pLockTitle');
+    var sub = document.getElementById('pLockSub');
+    var inp = document.getElementById('pPinInput');
+    var msg = document.getElementById('pLockMsg');
+
+    inp.value = '';
+    msg.innerText = '';
+
+    if (!db.privPin || db.privPin === "") {
+        title.innerText = "🆕 ব্যক্তিগত পাসওয়ার্ড সেট করুন";
+        sub.innerText = "প্রথমবার ব্যবহারের জন্য আপনার গোপন পাসওয়ার্ড তৈরি করুন (যা অন্য কেউ জানবে না)";
+    } else {
+        title.innerText = "🔐 ব্যক্তিগত হিসাব লক";
+        sub.innerText = "ভেতরে প্রবেশ করতে আপনার ব্যক্তিগত পাসওয়ার্ড দিন";
+    }
+    modal.style.display = 'flex';
+    inp.focus();
 }
 
-function renderMainTabs() {
-    var bar = document.getElementById('tab-bar');
-    bar.innerHTML = '<button class="tab-btn ' + (activeTab==='dashboard'?'active':'') + '" onclick="openTab(\'dashboard\')">হোম (ড্যাশবোর্ড)</button>';
-    Object.keys(meta.mainTabs).forEach(function(k) {
-        bar.innerHTML += '<button class="tab-btn ' + (activeTab===k?'active':'') + '" onclick="openTab(\'' + k + '\')">' + meta.mainTabs[k].name + '</button>';
-    });
+function verifyPrivatePin() {
+    var val = document.getElementById('pPinInput').value.trim();
+    var msg = document.getElementById('pLockMsg');
+
+    if (val.length < 4) {
+        msg.innerText = "কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন!";
+        return;
+    }
+
+    if (!db.privPin || db.privPin === "") {
+        db.privPin = val;
+        saveAll(true);
+        isPrivUnlocked = true;
+        document.getElementById('pLockModal').style.display = 'none';
+        alert("✅ আপনার ব্যক্তিগত পাসওয়ার্ড সেট হয়েছে! এখন থেকে এই পাসওয়ার্ড ছাড়া কেউ এই ট্যাবে ঢুকতে পারবে না।");
+        openTab('bPriv', document.getElementById('tabPriv'));
+        drawPriv();
+    } else if (val === db.privPin) {
+        isPrivUnlocked = true;
+        document.getElementById('pLockModal').style.display = 'none';
+        openTab('bPriv', document.getElementById('tabPriv'));
+        drawPriv();
+    } else {
+        msg.innerText = "❌ ভুল পাসওয়ার্ড! সঠিক পাসওয়ার্ড দিন।";
+    }
 }
 
-function openTab(key, keepEdit) {
-    if (!keepEdit) cancelEdit();
-    activeTab = key;
-    renderMainTabs();
-    ['view-dashboard','view-farm','view-rin','view-custom'].forEach(function(id) { document.getElementById(id).style.display = 'none'; });
-    if (key === 'dashboard') { document.getElementById('view-dashboard').style.display = 'block'; renderDashboard(); }
-    else if (key === 'farm_group') { document.getElementById('view-farm').style.display = 'block'; document.getElementById('farm-main-title').innerText = meta.mainTabs.farm_group.name; openFarmSub(activeFarmSub, keepEdit); }
-    else if (key === 'rin') { document.getElementById('view-rin').style.display = 'block'; document.getElementById('rin-title').innerText = meta.mainTabs.rin.name; syncPersonDropdown(); renderRin(); }
-    else { document.getElementById('view-custom').style.display = 'block'; document.getElementById('custom-title').innerText = meta.mainTabs[key].name; renderCustom(key); }
+function closePrivateModal() {
+    document.getElementById('pLockModal').style.display = 'none';
 }
 
-function openFarmSub(subKey, keepEdit) {
-    if (!keepEdit) cancelEdit();
-    activeFarmSub = subKey;
-    var bar = document.getElementById('farm-sub-bar');
-    bar.innerHTML = Object.keys(meta.farmSubs).map(function(k) {
-        return '<button class="sub-btn ' + (subKey===k?'active':'') + '" onclick="openFarmSub(\'' + k + '\')">' + meta.farmSubs[k] + '</button>';
-    }).join('');
-    document.getElementById('farm-sub-title').innerText = meta.farmSubs[subKey];
-    if (subKey === 'dim') { document.getElementById('farm-ledger-area').style.display = 'none'; document.getElementById('farm-dim-area').style.display = 'block'; renderDim(); }
-    else { document.getElementById('farm-dim-area').style.display = 'none'; document.getElementById('farm-ledger-area').style.display = 'block'; document.getElementById('f-in-source').style.display = subKey === 'khabar' ? 'block' : 'none'; renderFarmLedger(subKey); }
-}
-function renderDashboard() {
-    var box = document.getElementById('dashboard-cards'); box.innerHTML = '';
-    var fExp = 0, fInc = 0, dQty = 0, dNet = 0;
-    ['khamar','khabar'].forEach(function(k) { Object.values(dbCache[k]||{}).forEach(function(d) { fExp += Number(d.exp||0); fInc += Number(d.inc||0); }); });
-    Object.values(dbCache.dim||{}).forEach(function(d) { dQty += Number(d.qty||0); dNet += (Number(d.qty||0)*Number(d.rate||0)) - Number(d.food||0); });
-    box.innerHTML += '<div class="dash-card" onclick="openTab(\'farm_group\')"><h4>' + meta.mainTabs.farm_group.name + '</h4><p>খরচ: ' + fExp + ' ৳ | আয়: ' + fInc + ' ৳</p><p>ডিম: ' + dQty + ' টি (নীট: ' + dNet + ' ৳)</p></div>';
-    var rDue = 0;
-    Object.values(dbCache.rin||{}).forEach(function(pObj) { Object.values(pObj||{}).forEach(function(d) { rDue += Number(d.loan||0) - Number(d.paid||0); }); });
-    box.innerHTML += '<div class="dash-card" onclick="openTab(\'rin\')"><h4>' + meta.mainTabs.rin.name + '</h4><p>মোট পাওনা/বাকী: <b>' + rDue + ' ৳</b></p></div>';
-    Object.keys(meta.mainTabs).forEach(function(k) {
-        if (!meta.mainTabs[k].builtin) {
-            var exp = 0, inc = 0;
-            Object.values(dbCache[k]||{}).forEach(function(d) { exp += Number(d.exp||0); inc += Number(d.inc||0); });
-            box.innerHTML += '<div class="dash-card" onclick="openTab(\'' + k + '\')"><h4>' + meta.mainTabs[k].name + '</h4><p>খরচ: ' + exp + ' ৳ | আয়: ' + inc + ' ৳</p><p>বাকী: <b>' + (exp-inc) + ' ৳</b></p></div>';
-        }
-    });
+function changePrivatePin() {
+    var oldP = prompt("বর্তমান ব্যক্তিগত পাসওয়ার্ড দিন:");
+    if (oldP !== db.privPin) { alert("❌ বর্তমান পাসওয়ার্ড ভুল হয়েছে!"); return; }
+    var newP = prompt("নতুন ব্যক্তিগত পাসওয়ার্ড দিন (কমপক্ষে ৪ অক্ষর):");
+    if (!newP || newP.length < 4) { alert("কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন!"); return; }
+    db.privPin = newP;
+    saveAll(true);
+    alert("✅ ব্যক্তিগত পাসওয়ার্ড সফলভাবে পরিবর্তিত হয়েছে!");
 }
 
-function syncPersonDropdown() {
-    var sel = document.getElementById('person-select'), cur = sel.value;
-    var list = dbCache.persons || ['বড় ভাই','জুহাইর','দিহান','শরীফ','বড়াম্মু','মেজো খালা'];
-    sel.innerHTML = list.map(function(p) { return '<option value="' + p + '">' + p + '</option>'; }).join('');
-    if (cur && list.indexOf(cur) !== -1) sel.value = cur;
+function lockPrivateNow() {
+    isPrivUnlocked = false;
+    openTab('bFarm', document.getElementById('tabFarm'));
+    alert("🔒 ব্যক্তিগত হিসাব লক করা হয়েছে!");
 }
-function addNewPerson() {
-    var name = prompt("নতুন ব্যক্তির নাম লিখুন:");
-    if (name && name.trim()) {
-        var list = Array.from(document.getElementById('person-select').options).map(function(o) { return o.value; });
-        if (list.indexOf(name.trim()) === -1) { list.unshift(name.trim()); db.ref('users/' + currentUser.uid + '/persons').set(list); }
-    }
+function openTab(id, el){
+    if(id !== 'bPriv') { isPrivUnlocked = false; } // অন্য ট্যাবে গেলে অটো লক হয়ে যাবে
+    document.querySelectorAll('.box').forEach(function(x){ x.classList.remove('active'); });
+    document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+    if(el) el.classList.add('active');
 }
-function movePerson(dir) {
-    var sel = document.getElementById('person-select');
-    var list = Array.from(sel.options).map(function(o) { return o.value; });
-    var idx = list.indexOf(sel.value), target = idx + dir;
-    if (idx < 0 || target < 0 || target >= list.length) return;
-    var tmp = list[idx]; list[idx] = list[target]; list[target] = tmp;
-    db.ref('users/' + currentUser.uid + '/persons').set(list);
+
+function editFarmName(){
+    var n = prompt("খামারের নাম:", db.name); var a = prompt("ঠিকানা / স্লোগান:", db.addr);
+    if(n) db.name = n; if(a) db.addr = a; saveAll(true); start();
 }
-function renamePerson() {
-    var oldName = document.getElementById('person-select').value;
-    var newName = prompt("ব্যক্তির নতুন নাম লিখুন:", oldName);
-    if (newName && newName.trim() && newName.trim() !== oldName) {
-        var list = Array.from(document.getElementById('person-select').options).map(function(o) { return o.value === oldName ? newName.trim() : o.value; });
-        var oldData = (dbCache.rin || {})[oldName] || null;
-        if (oldData) db.ref('users/' + currentUser.uid + '/rin/' + newName.trim()).set(oldData);
-        db.ref('users/' + currentUser.uid + '/rin/' + oldName).remove();
-        db.ref('users/' + currentUser.uid + '/persons').set(list);
-    }
+
+function addFarmTx(){
+    var desc = document.getElementById('fDesc').value.trim(), a = Number(document.getElementById('fAmt').value);
+    if(!desc || !a) return;
+    db.farmTx.push({d: new Date().toLocaleDateString('bn-BD'), t: document.getElementById('fType').value, desc: desc, a: a});
+    document.getElementById('fDesc').value = ''; document.getElementById('fAmt').value = '';
+    drawFarm(); saveAll(true);
 }
-function deletePerson() {
-    var person = document.getElementById('person-select').value;
-    if (person && confirm("আপনি কি '" + person + "'-এর নাম এবং তার সব ঋণের হিসাব তালিকা থেকে মুছে ফেলতে চান?")) {
-        var list = Array.from(document.getElementById('person-select').options).map(function(o) { return o.value; }).filter(function(p) { return p !== person; });
-        db.ref('users/' + currentUser.uid + '/rin/' + person).remove();
-        db.ref('users/' + currentUser.uid + '/persons').set(list);
-    }
-}
-function createNewCategory() {
-    var name = prompt("নতুন হিসাবের খাতের নাম লিখুন:");
-    if (name && name.trim()) {
-        var id = 'cat_' + Date.now();
-        meta.mainTabs[id] = { name: name.trim(), builtin: false };
-        db.ref('users/' + currentUser.uid + '/app_meta_v2').set(meta);
-        openTab(id);
-    }
-}
-function renameMainTab(key) {
-    var newName = prompt("নতুন নাম লিখুন:", meta.mainTabs[key].name);
-    if (newName && newName.trim()) { meta.mainTabs[key].name = newName.trim(); db.ref('users/' + currentUser.uid + '/app_meta_v2').set(meta); }
-}
-function renameSubTab() {
-    var newName = prompt("এই ভাগের নতুন নাম লিখুন:", meta.farmSubs[activeFarmSub]);
-    if (newName && newName.trim()) { meta.farmSubs[activeFarmSub] = newName.trim(); db.ref('users/' + currentUser.uid + '/app_meta_v2').set(meta); }
-}
-function deleteCustomTab() {
-    if (confirm("আপনি কি এই খাতটি স্থায়ীভাবে মুছে ফেলতে চান?")) {
-        delete meta.mainTabs[activeTab];
-        db.ref('users/' + currentUser.uid + '/' + activeTab).remove();
-        db.ref('users/' + currentUser.uid + '/app_meta_v2').set(meta);
-        openTab('dashboard');
-    }
-}
-function startEdit(section, id) {
-    editState = { section: section, id: id };
-    if (section === 'farm') {
-        var d = (dbCache[activeFarmSub] || {})[id];
-        document.getElementById('f-date').value = d.date || ''; document.getElementById('f-reason').value = d.reason || ''; document.getElementById('f-in-exp').value = d.exp || ''; document.getElementById('f-in-inc').value = d.inc || ''; document.getElementById('f-in-source').value = d.source || '';
-        document.getElementById('f-save-btn').innerText = '✔ আপডেট সেভ করুন'; document.getElementById('f-cancel-btn').style.display = 'block';
-    } else if (section === 'dim') {
-        var d = (dbCache.dim || {})[id];
-        document.getElementById('dm-date').value = d.date || ''; document.getElementById('dm-qty').value = d.qty || ''; document.getElementById('dm-rate').value = d.rate || ''; document.getElementById('dm-reason').value = d.reason || ''; document.getElementById('dm-food').value = d.food || '';
-        document.getElementById('dm-save-btn').innerText = '✔ আপডেট সেভ করুন'; document.getElementById('dm-cancel-btn').style.display = 'block';
-    } else if (section === 'rin') {
-        var p = document.getElementById('person-select').value, d = ((dbCache.rin || {})[p] || {})[id];
-        document.getElementById('rn-date').value = d.date || ''; document.getElementById('rn-loan').value = d.loan || ''; document.getElementById('rn-paid').value = d.paid || ''; document.getElementById('rn-reason').value = d.reason || '';
-        document.getElementById('rn-save-btn').innerText = '✔ আপডেট সেভ করুন'; document.getElementById('rn-cancel-btn').style.display = 'block';
-    } else if (section === 'custom') {
-        var d = (dbCache[activeTab] || {})[id];
-        document.getElementById('c-date').value = d.date || ''; document.getElementById('c-reason').value = d.reason || ''; document.getElementById('c-in-exp').value = d.exp || ''; document.getElementById('c-in-inc').value = d.inc || '';
-        document.getElementById('c-save-btn').innerText = '✔ আপডেট সেভ করুন'; document.getElementById('c-cancel-btn').style.display = 'block';
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-function cancelEdit() {
-    editState = null; resetDates();
-    ['f-reason','f-in-exp','f-in-inc','f-in-source','dm-qty','dm-food','dm-reason','rn-loan','rn-paid','rn-reason','c-reason','c-in-exp','c-in-inc'].forEach(function(id) { document.getElementById(id).value = ''; });
-    document.getElementById('f-save-btn').innerText = '+ হিসাব যোগ করুন'; document.getElementById('dm-save-btn').innerText = '+ ডিমের হিসাব যোগ করুন'; document.getElementById('rn-save-btn').innerText = '+ লেনদেন যোগ করুন'; document.getElementById('c-save-btn').innerText = '+ নতুন হিসাব যোগ করুন';
-    ['f-cancel-btn','dm-cancel-btn','rn-cancel-btn','c-cancel-btn'].forEach(function(id) { document.getElementById(id).style.display = 'none'; });
-}
-function renderFarmLedger(subKey) {
-    var hasSource = subKey === 'khabar';
-    document.getElementById('f-thead').innerHTML = hasSource ? '<tr><th>তারিখ</th><th>বাবদ</th><th>খরচ</th><th>আয়</th><th>বাকী</th><th>উৎস</th><th>অ্যাকশন</th></tr>' : '<tr><th>তারিখ</th><th>বাবদ</th><th>খরচ</th><th>আয়</th><th>বাকী</th><th>অ্যাকশন</th></tr>';
-    var list = document.getElementById('f-list'); list.innerHTML = '';
-    var tExp = 0, tInc = 0, data = dbCache[subKey] || {};
-    Object.keys(data).forEach(function(id) {
-        var d = data[id], exp = Number(d.exp||0), inc = Number(d.inc||0), due = exp - inc;
-        tExp += exp; tInc += inc;
-        list.innerHTML += '<tr><td>' + fmtDate(d.date) + '</td><td>' + d.reason + '</td><td>' + exp + '</td><td>' + inc + '</td><td class="' + (due>0?'pos':'neg') + '">' + due + '</td>' + (hasSource?'<td>'+(d.source||'-')+'</td>':'') + '<td><button class="btn-edit" onclick="startEdit(\'farm\',\'' + id + '\')">✎</button><button class="btn-danger" onclick="delItem(\'' + subKey + '\',\'' + id + '\')">X</button></td></tr>';
+
+function drawFarm(){
+    var t = document.getElementById('tFarm');
+    t.innerHTML = '<tr><th>তারিখ</th><th>ধরন</th><th>বিবরণ</th><th>টাকা</th><th class="noprint">মুছুন</th></tr>';
+    var fIn = 0, fOut = 0;
+    db.farmTx.forEach(function(x, i){
+        if(x.t === 'in') fIn += Number(x.a); else fOut += Number(x.a);
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + x.d + '</td><td style="font-weight:bold; color:' + (x.t==='in'?'green':'red') + '">' + (x.t==='in'?'আয়':'ব্যয়') + '</td><td style="text-align:left;">' + x.desc + '</td><td><b>৳ ' + Number(x.a).toLocaleString('bn-BD') + '</b></td><td class="noprint"><button class="btn" style="background:#dc2626;" onclick="delFarmTx(' + i + ')">X</button></td>';
+        t.appendChild(tr);
     });
-    document.getElementById('f-exp').innerText = tExp; document.getElementById('f-inc').innerText = tInc; document.getElementById('f-due').innerText = tExp - tInc;
+    document.getElementById('fIn').innerText = '৳ ' + fIn.toLocaleString('bn-BD');
+    document.getElementById('fOut').innerText = '৳ ' + fOut.toLocaleString('bn-BD');
+    document.getElementById('fBal').innerText = '৳ ' + (fIn - fOut).toLocaleString('bn-BD');
 }
-function addFarmItem() {
-    var p = { date: document.getElementById('f-date').value, reason: document.getElementById('f-reason').value, exp: document.getElementById('f-in-exp').value, inc: document.getElementById('f-in-inc').value, source: document.getElementById('f-in-source').value };
-    if (editState && editState.section === 'farm') db.ref('users/' + currentUser.uid + '/' + activeFarmSub + '/' + editState.id).update(p);
-    else db.ref('users/' + currentUser.uid + '/' + activeFarmSub).push(p);
-    cancelEdit();
+function delFarmTx(i){ if(confirm("মুছে ফেলবেন?")){ db.farmTx.splice(i, 1); drawFarm(); saveAll(true); } }
+function addDueTx(){
+    var p = document.getElementById('dPerson').value.trim(), n = document.getElementById('dNote').value.trim(), a = Number(document.getElementById('dAmt').value);
+    if(!p || !a) return;
+    db.dueTx.push({d: new Date().toLocaleDateString('bn-BD'), t: document.getElementById('dType').value, p: p, n: n, a: a});
+    document.getElementById('dPerson').value = ''; document.getElementById('dNote').value = ''; document.getElementById('dAmt').value = '';
+    drawDue(); saveAll(true);
 }
-function renderDim() {
-    var list = document.getElementById('dim-list'); list.innerHTML = '';
-    var tQty = 0, tAmt = 0, tFood = 0, data = dbCache.dim || {};
-    Object.keys(data).forEach(function(id) {
-        var d = data[id], qty = Number(d.qty||0), rate = Number(d.rate||0), food = Number(d.food||0), total = qty*rate, net = total-food;
-        tQty += qty; tAmt += total; tFood += food;
-        list.innerHTML += '<tr><td>' + fmtDate(d.date) + '</td><td>' + qty + '</td><td>' + rate + '</td><td>' + total + '</td><td>' + (d.reason||'-') + '</td><td>' + food + '</td><td>' + net + '</td><td><button class="btn-edit" onclick="startEdit(\'dim\',\'' + id + '\')">✎</button><button class="btn-danger" onclick="delItem(\'dim\',\'' + id + '\')">X</button></td></tr>';
+
+function drawDue(){
+    var t = document.getElementById('tDue');
+    t.innerHTML = '<tr><th>তারিখ</th><th>ধরন</th><th>নাম</th><th>বিবরণ</th><th>টাকা</th><th class="noprint">মুছুন</th></tr>';
+    db.dueTx.forEach(function(x, i){
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + x.d + '</td><td style="font-weight:bold; color:' + (x.t==='pabo'?'green':'#d97706') + '">' + (x.t==='pabo'?'পাবো':'দিবো') + '</td><td><b>' + x.p + '</b></td><td>' + x.n + '</td><td><b>৳ ' + Number(x.a).toLocaleString('bn-BD') + '</b></td><td class="noprint"><button class="btn" style="background:#dc2626;" onclick="delDueTx(' + i + ')">X</button></td>';
+        t.appendChild(tr);
     });
-    document.getElementById('dim-qty-total').innerText = tQty; document.getElementById('dim-amt-total').innerText = tAmt; document.getElementById('dim-net-total').innerText = tAmt - tFood;
 }
-function addDim() {
-    var p = { date: document.getElementById('dm-date').value, qty: document.getElementById('dm-qty').value, rate: document.getElementById('dm-rate').value, reason: document.getElementById('dm-reason').value, food: document.getElementById('dm-food').value };
-    if (editState && editState.section === 'dim') db.ref('users/' + currentUser.uid + '/dim/' + editState.id).update(p);
-    else db.ref('users/' + currentUser.uid + '/dim').push(p);
-    cancelEdit();
+function delDueTx(i){ if(confirm("পরিশোধ / মুছে ফেলবেন?")){ db.dueTx.splice(i, 1); drawDue(); saveAll(true); } }
+function addPrivTx(){
+    if(!isPrivUnlocked) return;
+    var desc = document.getElementById('pDesc').value.trim(), a = Number(document.getElementById('pAmt').value);
+    if(!desc || !a) return;
+    db.privTx.push({d: new Date().toLocaleDateString('bn-BD'), t: document.getElementById('pType').value, desc: desc, a: a});
+    document.getElementById('pDesc').value = ''; document.getElementById('pAmt').value = '';
+    drawPriv(); saveAll(true);
 }
-function addRin() {
-    var person = document.getElementById('person-select').value;
-    var p = { date: document.getElementById('rn-date').value, loan: document.getElementById('rn-loan').value, paid: document.getElementById('rn-paid').value, reason: document.getElementById('rn-reason').value };
-    if (editState && editState.section === 'rin') db.ref('users/' + currentUser.uid + '/rin/' + person + '/' + editState.id).update(p);
-    else db.ref('users/' + currentUser.uid + '/rin/' + person).push(p);
-    cancelEdit();
-}
-function renderRin() {
-    var person = document.getElementById('person-select').value;
-    var list = document.getElementById('rin-list'); list.innerHTML = '';
-    var tLoan = 0, tPaid = 0, pData = (dbCache.rin || {})[person] || {};
-    Object.keys(pData).forEach(function(id) {
-        var d = pData[id], loan = Number(d.loan||0), paid = Number(d.paid||0), due = loan - paid;
-        tLoan += loan; tPaid += paid;
-        list.innerHTML += '<tr><td>' + fmtDate(d.date) + '</td><td>' + loan + '</td><td>' + paid + '</td><td class="' + (due>0?'pos':'neg') + '">' + due + '</td><td>' + (d.reason||'-') + '</td><td><button class="btn-edit" onclick="startEdit(\'rin\',\'' + id + '\')">✎</button><button class="btn-danger" onclick="delRin(\'' + person + '\',\'' + id + '\')">X</button></td></tr>';
+
+function drawPriv(){
+    if(!isPrivUnlocked) return;
+    var t = document.getElementById('tPriv');
+    t.innerHTML = '<tr><th>তারিখ</th><th>ধরন</th><th>বিবরণ</th><th>টাকা</th><th class="noprint">মুছুন</th></tr>';
+    var pIn = 0, pOut = 0;
+    db.privTx.forEach(function(x, i){
+        if(x.t === 'in') pIn += Number(x.a); else pOut += Number(x.a);
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + x.d + '</td><td style="font-weight:bold; color:' + (x.t==='in'?'#7c3aed':'red') + '">' + (x.t==='in'?'জমা/আয়':'খরচ') + '</td><td style="text-align:left;">' + x.desc + '</td><td><b>৳ ' + Number(x.a).toLocaleString('bn-BD') + '</b></td><td class="noprint"><button class="btn" style="background:#dc2626;" onclick="delPrivTx(' + i + ')">X</button></td>';
+        t.appendChild(tr);
     });
-    document.getElementById('rin-loan').innerText = tLoan; document.getElementById('rin-paid').innerText = tPaid; document.getElementById('rin-due').innerText = tLoan - tPaid;
+    document.getElementById('pIn').innerText = '৳ ' + pIn.toLocaleString('bn-BD');
+    document.getElementById('pOut').innerText = '৳ ' + pOut.toLocaleString('bn-BD');
+    document.getElementById('pBal').innerText = '৳ ' + (pIn - pOut).toLocaleString('bn-BD');
 }
-function renderCustom(key) {
-    var list = document.getElementById('c-list'); list.innerHTML = '';
-    var tExp = 0, tInc = 0, data = dbCache[key] || {};
-    Object.keys(data).forEach(function(id) {
-        var d = data[id], exp = Number(d.exp||0), inc = Number(d.inc||0), due = exp - inc;
-        tExp += exp; tInc += inc;
-        list.innerHTML += '<tr><td>' + fmtDate(d.date) + '</td><td>' + d.reason + '</td><td>' + exp + '</td><td>' + inc + '</td><td class="' + (due>0?'pos':'neg') + '">' + due + '</td><td><button class="btn-edit" onclick="startEdit(\'custom\',\'' + id + '\')">✎</button><button class="btn-danger" onclick="delItem(\'' + key + '\',\'' + id + '\')">X</button></td></tr>';
-    });
-    document.getElementById('c-exp').innerText = tExp; document.getElementById('c-inc').innerText = tInc; document.getElementById('c-due').innerText = tExp - tInc;
+function delPrivTx(i){ if(!isPrivUnlocked) return; if(confirm("মুছে ফেলবেন?")){ db.privTx.splice(i, 1); drawPriv(); saveAll(true); } }
+function start(){
+    document.getElementById('fName').innerText = db.name;
+    document.getElementById('fAddr').innerText = db.addr;
+    drawFarm();
+    drawDue();
 }
-function addCustomItem() {
-    var p = { date: document.getElementById('c-date').value, reason: document.getElementById('c-reason').value, exp: document.getElementById('c-in-exp').value, inc: document.getElementById('c-in-inc').value };
-    if (editState && editState.section === 'custom') db.ref('users/' + currentUser.uid + '/' + activeTab + '/' + editState.id).update(p);
-    else db.ref('users/' + currentUser.uid + '/' + activeTab).push(p);
-    cancelEdit();
-}
-function delItem(path, key) { if (confirm("মুছে ফেলতে চান?")) db.ref('users/' + currentUser.uid + '/' + path + '/' + key).remove(); }
-function delRin(person, key) { if (confirm("মুছে ফেলতে চান?")) db.ref('users/' + currentUser.uid + '/rin/' + person + '/' + key).remove(); }
 </script>
 </body>
 </html>
