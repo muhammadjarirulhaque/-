@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আমার খামার ও ঋণের হিসাব</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { margin: 0; background: #12151c; color: #e4e6eb; }
+        #login-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; padding: 20px; }
+        .login-box { background: #1e222d; padding: 30px; border-radius: 12px; width: 100%; max-width: 380px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        .login-box h2 { text-align: center; margin-bottom: 20px; color: #4da6ff; }
+        input, select { width: 100%; padding: 12px; margin: 8px 0; border-radius: 6px; border: 1px solid #3a3f4b; background: #2a2f3d; color: #fff; font-size: 15px; }
+        button { width: 100%; padding: 12px; margin-top: 10px; border: none; border-radius: 6px; background: #1a73e8; color: white; font-size: 16px; font-weight: bold; cursor: pointer; }
+        button:hover { background: #1557b0; }
+        .btn-danger { background: #d93025; padding: 6px 10px; font-size: 13px; width: auto; margin: 0; }
+        .btn-add { background: #0f9d58; margin-bottom: 15px; }
+        #app-screen { display: none; padding-bottom: 50px; }
+        header { background: #1e222d; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2e3440; position: sticky; top: 0; z-index: 100; }
+        header h3 { margin: 0; color: #4da6ff; }
+        .logout-btn { background: #d93025; width: auto; padding: 6px 12px; margin: 0; font-size: 14px; }
+        .tabs { display: flex; overflow-x: auto; background: #181b24; border-bottom: 1px solid #2e3440; }
+        .tab-btn { flex: 1; padding: 12px; background: none; border: none; color: #aaa; font-size: 14px; border-radius: 0; margin: 0; white-space: nowrap; }
+        .tab-btn.active { color: #4da6ff; border-bottom: 3px solid #4da6ff; font-weight: bold; background: #1e222d; }
+        .container { padding: 15px; max-width: 900px; margin: auto; }
+        .card { background: #1e222d; padding: 15px; border-radius: 10px; margin-bottom: 15px; }
+        .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px; text-align: center; }
+        .summary-item { background: #262b38; padding: 10px; border-radius: 8px; }
+        .summary-item span { display: block; font-size: 12px; color: #aaa; }
+        .summary-item strong { font-size: 16px; color: #4da6ff; }
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+        th, td { border: 1px solid #323846; padding: 10px 8px; text-align: left; }
+        th { background: #262b38; color: #4da6ff; }
+        tr:nth-child(even) { background: #191c26; }
+        .neg { color: #4caf50; font-weight: bold; }
+        .pos { color: #ff6b6b; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div id="login-screen">
+    <div class="login-box">
+        <h2>হিসাব খাতা লগইন</h2>
+        <input type="email" id="email" placeholder="আপনার ইমেইল দিন">
+        <input type="password" id="password" placeholder="পাসওয়ার্ড দিন">
+        <button onclick="loginUser()">লগইন করুন</button>
+        <p id="login-error" style="color: #ff6b6b; text-align: center; font-size: 14px;"></p>
+    </div>
+</div>
+
+<div id="app-screen">
+    <header>
+        <h3>আমার হিসাব</h3>
+        <button class="logout-btn" onclick="logoutUser()">লগআউট</button>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('khamar', this)">শখের খামার</button>
+        <button class="tab-btn" onclick="switchTab('khabar', this)">খাবার ও ঔষধ</button>
+        <button class="tab-btn" onclick="switchTab('dim', this)">ডিমের হিসেব</button>
+        <button class="tab-btn" onclick="switchTab('rin', this)">ঋণের হিসাব</button>
+    </div>
+
+    <div class="container">
+        <div id="tab-khamar" class="tab-content">
+            <div class="summary-grid">
+                <div class="summary-item"><span>মোট খরচ</span><strong id="khamar-exp">0</strong></div>
+                <div class="summary-item"><span>মোট আয়</span><strong id="khamar-inc">0</strong></div>
+                <div class="summary-item"><span>এখনো বাকী</span><strong id="khamar-due">0</strong></div>
+            </div>
+            <div class="card">
+                <input type="date" id="kh-date">
+                <input type="text" id="kh-reason" placeholder="বাবদ (যেমন: বীজ ডিম, খাঁচা)">
+                <input type="number" id="kh-exp" placeholder="খরচ (টাকা)">
+                <input type="number" id="kh-inc" placeholder="আয় (টাকা)">
+                <button class="btn-add" onclick="addKhamar()">+ নতুন হিসাব যোগ করুন</button>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead><tr><th>তারিখ</th><th>বাবদ</th><th>খরচ</th><th>আয়</th><th>বাকী</th><th>মুছুন</th></tr></thead>
+                    <tbody id="khamar-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="tab-khabar" class="tab-content" style="display:none;">
+            <div class="summary-grid">
+                <div class="summary-item"><span>মোট খরচ</span><strong id="khabar-exp">0</strong></div>
+                <div class="summary-item"><span>মোট আয়</span><strong id="khabar-inc">0</strong></div>
+                <div class="summary-item"><span>এখনো বাকী</span><strong id="khabar-due">0</strong></div>
+            </div>
+            <div class="card">
+                <input type="date" id="kb-date">
+                <input type="text" id="kb-reason" placeholder="বাবদ (খাবার, ঔষধ, ডিম/হাঁস বিক্রি)">
+                <input type="number" id="kb-exp" placeholder="খরচ">
+                <input type="number" id="kb-inc" placeholder="আয়">
+                <input type="text" id="kb-source" placeholder="টাকার উৎস (যেমন: আম্মু, বড় ভাই)">
+                <button class="btn-add" onclick="addKhabar()">+ নতুন হিসাব যোগ করুন</button>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead><tr><th>তারিখ</th><th>বাবদ</th><th>খরচ</th><th>আয়</th><th>বাকী</th><th>উৎস</th><th>মুছুন</th></tr></thead>
+                    <tbody id="khabar-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="tab-dim" class="tab-content" style="display:none;">
+            <div class="summary-grid">
+                <div class="summary-item"><span>মোট ডিম</span><strong id="dim-qty-total">0</strong></div>
+                <div class="summary-item"><span>মোট টাকা</span><strong id="dim-amt-total">0</strong></div>
+                <div class="summary-item"><span>খাবার বাদে বাকী</span><strong id="dim-net-total">0</strong></div>
+            </div>
+            <div class="card">
+                <input type="date" id="dm-date">
+                <input type="number" id="dm-qty" placeholder="ডিমের পরিমাণ (টি)">
+                <input type="number" id="dm-rate" placeholder="দর (প্রতি ডিম)" value="15">
+                <input type="text" id="dm-reason" placeholder="বাবদ">
+                <input type="number" id="dm-food" placeholder="এই মাসে খাবার খরচ (যদি থাকে)">
+                <button class="btn-add" onclick="addDim()">+ ডিমের হিসাব যোগ করুন</button>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead><tr><th>তারিখ</th><th>পরিমাণ</th><th>দর</th><th>মোট</th><th>বাবদ</th><th>খাবার</th><th>বাকী</th><th>মুছুন</th></tr></thead>
+                    <tbody id="dim-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="tab-rin" class="tab-content" style="display:none;">
+            <div class="card">
+                <label>ব্যক্তি নির্বাচন করুন:</label>
+                <div style="display:flex; gap:8px;">
+                    <select id="person-select" onchange="renderRin()">
+                        <option value="বড় ভাই">বড় ভাই</option>
+                        <option value="জুহাইর">জুহাইর</option>
+                        <option value="দিহান">দিহান</option>
+                        <option value="শরীফ">শরীফ</option>
+                        <option value="বড়াম্মু">বড়াম্মু</option>
+                        <option value="মেজো খালা">মেজো খালা</option>
+                    </select>
+                    <button style="width:auto; margin:8px 0; padding:0 15px;" onclick="addNewPerson()">+ নতুন নাম</button>
+                </div>
+            </div>
+
+            <div class="summary-grid">
+                <div class="summary-item"><span>মোট ঋণ</span><strong id="rin-loan">0</strong></div>
+                <div class="summary-item"><span>মোট আদায়</span><strong id="rin-paid">0</strong></div>
+                <div class="summary-item"><span>অবশিষ্ট বাকী</span><strong id="rin-due">0</strong></div>
+            </div>
+
+            <div class="card">
+                <input type="date" id="rn-date">
+                <input type="number" id="rn-loan" placeholder="ঋণের পরিমাণ">
+                <input type="number" id="rn-paid" placeholder="আদায়">
+                <input type="text" id="rn-reason" placeholder="বাবদ (যেমন: বিকাশে, ঔষধ, টিকিট)">
+                <button class="btn-add" onclick="addRin()">+ লেনদেন যোগ করুন</button>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead><tr><th>তারিখ</th><th>ঋণ</th><th>আদায়</th><th>বাকী</th><th>বাবদ</th><th>মুছুন</th></tr></thead>
+                    <tbody id="rin-list"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    const cdn = "https://www.gstatic." + "com/firebasejs/10.8.0/";
+    const { initializeApp } = await import(cdn + "firebase-app.js");
