@@ -39,16 +39,19 @@ td input.txt { width: 110px; text-align: left; }
 .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000; }
 .memo { background: white; width: 90%; max-width: 400px; padding: 20px; border: 3px solid #0f766e; border-radius: 8px; font-size: 13px; }
 .mrow { display: flex; justify-content: space-between; margin: 5px 0; }
-.admit-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 100%; }
-.admit-card { border: 2px solid #0f766e; border-radius: 6px; padding: 10px; background: white; font-size: 12px; page-break-inside: avoid; }
-.admit-head { text-align: center; border-bottom: 1.5px dashed #0f766e; padding-bottom: 4px; margin-bottom: 6px; }
+.admit-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: 100%; }
+.admit-card { border: 2px solid #0f766e; border-radius: 6px; padding: 8px 10px; background: white; font-size: 11.5px; height: 295px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; page-break-inside: avoid; }
+.admit-head { text-align: center; border-bottom: 1.5px dashed #0f766e; padding-bottom: 4px; margin-bottom: 4px; }
+.admit-row { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 3px 0; }
 @media print {
+    @page { size: A4 portrait; margin: 8mm; }
     body * { visibility: hidden; }
     #memoModal, #memoModal * { visibility: visible; }
     #memoModal { position: absolute; left: 0; top: 0; background: none; }
     #admitModal, #admitModal * { visibility: visible; }
-    #admitModal { position: absolute; left: 0; top: 0; width: 100%; background: none; display: block !important; }
+    #admitModal { position: absolute; left: 0; top: 0; width: 100%; background: none; display: block !important; padding: 0 !important; }
     .admit-box { width: 100% !important; max-width: 100% !important; box-shadow: none !important; padding: 0 !important; }
+    .admit-card { height: 88mm; }
     #reportModal, #reportModal * { visibility: visible; }
     #reportModal { position: absolute; left: 0; top: 0; width: 100%; background: none; display: block !important; }
     .rep-box { width: 100% !important; max-width: 100% !important; box-shadow: none !important; border: none !important; }
@@ -546,21 +549,22 @@ function drawAdmit() {
         card.className = 'admit-card';
         card.innerHTML =
             '<div class="admit-head">' +
-                '<b style="color:#0f766e; font-size:14px;">' + db.name + '</b><br>' +
-                '<small>' + db.addr + '</small><br>' +
-                '<span style="background:#0f766e; color:white; padding:1px 8px; border-radius:3px; font-size:11px; display:inline-block; margin-top:2px;">প্রবেশপত্র (' + ex + ')</span>' +
+                '<b style="color:#0f766e; font-size:13.5px; display:block;">' + db.name + '</b>' +
+                '<small style="font-size:10px; color:#475569; display:block;">' + db.addr + '</small>' +
+                '<span style="background:#0f766e; color:white; padding:1px 12px; border-radius:3px; font-size:11px; font-weight:bold; display:inline-block; margin-top:3px;">প্রবেশপত্র</span>' +
+                '<div style="font-weight:bold; color:#0f766e; font-size:11.5px; margin-top:2px;">' + ex + '</div>' +
             '</div>' +
-            '<div style="line-height:1.7;">' +
-                '<div><b>শিক্ষার্থীর নাম:</b> ' + s.n + '</div>' +
-                '<div><b>পিতার নাম:</b> ' + (s.f || '........................................') + '</div>' +
-                '<div style="display:flex; justify-content:space-between;">' +
+            '<div style="line-height:1.65; flex-grow:1; display:flex; flex-direction:column; justify-content:center;">' +
+                '<div class="admit-row"><b>শিক্ষার্থীর নাম:</b> ' + s.n + '</div>' +
+                '<div class="admit-row"><b>পিতার নাম:</b> ' + (s.f || '........................................') + '</div>' +
+                '<div style="display:flex; justify-content:space-between; margin-top:2px;">' +
                     '<span><b>শ্রেণি:</b> ' + c + '</span>' +
                     '<span><b>রোল নং:</b> ' + s.r + '</span>' +
                 '</div>' +
             '</div>' +
-            '<div style="display:flex; justify-content:space-between; margin-top:22px; font-size:10px;">' +
-                '<span style="border-top:1px solid #333; padding-top:2px;">শ্রেণি শিক্ষকের স্বাক্ষর</span>' +
-                '<span style="border-top:1px solid #333; padding-top:2px;">মুহতামিম / অধ্যক্ষের স্বাক্ষর</span>' +
+            '<div style="display:flex; justify-content:space-between; margin-top:18px; font-size:9.5px; white-space:nowrap;">' +
+                '<span style="border-top:1px solid #333; padding-top:2px;">নাযিমে তা\'লীমাতের স্বাক্ষর</span>' +
+                '<span style="border-top:1px solid #333; padding-top:2px;">মুহতামিমের স্বাক্ষর</span>' +
             '</div>';
         box.appendChild(card);
     });
@@ -578,6 +582,10 @@ function openReport() {
     var totalIn = sPaid + txIn;
     var totalOut = tPaid + txOut;
     var netBal = totalIn - totalOut;
+    var statusLabel = netBal >= 0 ? "অবশিষ্ট" : "ঘাটতি";
+    var statusColor = netBal >= 0 ? "#047857" : "#dc2626";
+    var statusBg = netBal >= 0 ? "#f0fdf4" : "#fef2f2";
+    var displayBal = Math.abs(netBal).toLocaleString('bn-BD');
 
     document.getElementById('rpSummary').innerHTML =
         '<table>' +
@@ -588,7 +596,7 @@ function openReport() {
             '<tr><td style="text-align:left;">শিক্ষকদের মোট বেতন ও বোনাস প্রদান</td><td>৳ ' + tPaid.toLocaleString('bn-BD') + '</td></tr>' +
             '<tr><td style="text-align:left;">অন্যান্য খরচ / ব্যয়</td><td>৳ ' + txOut.toLocaleString('bn-BD') + '</td></tr>' +
             '<tr style="background:#fef2f2; font-weight:bold;"><td style="text-align:left;">সর্বমোট ব্যয়</td><td style="color:red;">৳ ' + totalOut.toLocaleString('bn-BD') + '</td></tr>' +
-            '<tr style="background:#e0f2fe; font-weight:bold; font-size:14px;"><td style="text-align:left;">নিট অবশিষ্ট স্থিতি (হাতে জমা)</td><td style="color:#0f766e;">৳ ' + netBal.toLocaleString('bn-BD') + '</td></tr>' +
+            '<tr style="background:' + statusBg + '; font-weight:bold; font-size:14px;"><td style="text-align:left;">' + statusLabel + '</td><td style="color:' + statusColor + ';">৳ ' + displayBal + '</td></tr>' +
         '</table>';
 
     var tbl = document.getElementById('rpTable');
