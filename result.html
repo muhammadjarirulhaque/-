@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>অভিভাবক কর্নার | ফলাফল, রুটিন ও নোটিশ</title>
+<style>
+body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; background: #f1f5f9; color: #1e293b; padding-bottom: 30px; }
+.top { background: linear-gradient(135deg, #0f766e 0%, #047857 100%); color: white; padding: 18px 15px; text-align: center; }
+.top h2 { margin: 0 0 4px 0; font-size: 20px; }
+.container { max-width: 780px; margin: 14px auto; padding: 0 12px; }
+.card { background: white; padding: 14px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 14px; }
+.notice-banner { background: #fffbeb; border: 1.5px solid #f59e0b; border-left: 5px solid #d97706; padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+input, select { padding: 10px; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; flex: 1; min-width: 120px; outline: none; }
+.btn { padding: 10px 16px; border: none; border-radius: 6px; color: white; font-weight: bold; font-size: 13.5px; cursor: pointer; background: #047857; }
+.tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.tab { flex: 1; padding: 10px; background: white; border: 2px solid #0f766e; color: #0f766e; font-weight: bold; border-radius: 8px; cursor: pointer; font-size: 13px; text-align: center; }
+.tab.active { background: #0f766e; color: white; }
+.sec { display: none; }
+.sec.active { display: block; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+th, td { border: 1px solid #cbd5e1; padding: 7px 5px; text-align: center; }
+th { background: #0f766e; color: white; }
+.ts-sheet { border: 2.5px solid #0f766e; padding: 16px; background: white; border-radius: 8px; }
+.ts-info { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f8fafc; border: 1px solid #cbd5e1; padding: 8px 12px; border-radius: 6px; margin: 10px 0; font-size: 12.5px; }
+.ts-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; text-align: center; }
+.ts-sum-box { border: 1.5px solid #0f766e; border-radius: 5px; padding: 6px 4px; background: #f0fdf4; }
+.ts-sum-box small { display: block; font-size: 11px; color: #334155; }
+.ts-sum-box b { font-size: 14px; color: #047857; }
+@media print { .noprint { display: none !important; } body { background: white; } .card { box-shadow: none; padding: 0; } }
+</style>
+</head>
+<body>
+<div class="top">
+    <h2 id="pMName">🕌 অভিভাবক কর্নার</h2>
+    <p id="pMAddr" style="margin:0; font-size:12.5px; opacity:0.9;">শিক্ষার্থীর ফলাফল, পরীক্ষার রুটিন ও জরুরি নোটিশ বোর্ড</p>
+</div>
+<div class="container">
+    <div class="card noprint">
+        <div style="font-size:12.5px; font-weight:bold; color:#0f766e; margin-bottom:6px;">🔑 মাদ্রাসার অভিভাবক কোড দিন (৬ অক্ষরের কোড):</div>
+        <div class="row">
+            <input type="text" id="pCode" placeholder="যেমন: A1B2C3" style="text-transform:uppercase; font-weight:bold;">
+            <button class="btn" onclick="loadPortal()">তথ্য খুঁজুন</button>
+        </div>
+        <small id="pStatus" style="color:#dc2626; display:block; margin-top:5px;"></small>
+    </div>
+
+    <div id="portalBody" style="display:none;">
+        <div id="latestNoticeBanner" class="notice-banner noprint" style="display:none;"></div>
+
+        <div class="tabs noprint">
+            <div class="tab active" id="tbRes" onclick="pTab('secRes', this)">📊 পরীক্ষার ফলাফল</div>
+            <div class="tab" id="tbRut" onclick="pTab('secRut', this)">📅 পরীক্ষার রুটিন</div>
+            <div class="tab" id="tbNot" onclick="pTab('secNot', this)">📢 নোটিশ বোর্ড</div>
+        </div>
+
+        <div id="secRes" class="sec active card">
+            <div class="row noprint" style="margin-bottom:10px;">
+                <select id="pCls" onchange="findStudentResult()"></select>
+                <select id="pExam" onchange="findStudentResult()">
+                    <option value="ex1">১ম সাময়িক পরীক্ষা</option>
+                    <option value="ex2">২য় সাময়িক পরীক্ষা</option>
+                    <option value="ex3">বার্ষিক পরীক্ষা</option>
+                </select>
+                <input type="number" id="pRoll" placeholder="রোল নম্বর লিখুন" onkeyup="findStudentResult()">
+                <button class="btn" onclick="findStudentResult()">ফলাফল দেখুন</button>
+            </div>
+            <div id="pResultArea"></div>
+        </div>
+
+        <div id="secRut" class="sec card">
+            <div class="row noprint" style="margin-bottom:10px;">
+                <b>শ্রেণি নির্বাচন করুন:</b>
+                <select id="pRutCls" onchange="showParentRoutine()"></select>
+                <button class="btn" style="background:#3b82f6;" onclick="window.print()">🖨️ প্রিন্ট</button>
+            </div>
+            <div id="pRutArea"></div>
+        </div>
+
+        <div id="secNot" class="sec card">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0f766e; padding-bottom:6px; margin-bottom:10px;">
+                <h3 style="margin:0; color:#0f766e;">📢 মাদ্রাসার জরুরি নোটিশ ও বিজ্ঞপ্তি</h3>
+                <button class="btn noprint" style="background:#3b82f6; padding:6px 12px; font-size:12px;" onclick="window.print()">🖨️ প্রিন্ট</button>
+            </div>
+            <div id="pNotArea"></div>
+        </div>
+    </div>
+
+    <div class="noprint" style="text-align:center; margin-top:15px;">
+        <a href="index.html" style="color:#0f766e; font-size:13px; font-weight:bold; text-decoration:none;">← শিক্ষক লগইন প্যানেলে ফিরে যান</a>
+        <div style="font-size:11px; color:#64748b; margin-top:8px;">Software Developed by: <b>Muhammad Jarirul Haque</b></div>
+    </div>
+</div>
+<script>
+var cdnHost = ["www", "gstatic", "com"].join(".");
+var cdnPath = "/firebasejs/8.10.1/";
+["firebase-app.js", "firebase-database.js"].forEach(function(file) {
+    document.write('<scr' + 'ipt src="https://' + cdnHost + cdnPath + file + '"></scr' + 'ipt>');
+});
+</script>
+<script>
+var authHost = ["madrasharsss", "firebaseapp", "com"].join(".");
+var dbHost = ["madrasharsss-default-rtdb", "firebaseio", "com"].join(".");
+var storeHost = ["madrasharsss", "firebasestorage", "app"].join(".");
+firebase.initializeApp({
+  apiKey: "AIzaSyDRZ7-RwEA-RyYauUVupREsPxSqWtIXrno",
+  authDomain: authHost, databaseURL: "https://" + dbHost, projectId: "madrasharsss",
+  storageBucket: storeHost, messagingSenderId: "141839336137", appId: "1:141839336137:web:6f24f05dfd8e7b00d64318"
+});
+var dbRef = firebase.database();
+var pData = null;
+
+window.onload = function(){
+    var saved = localStorage.getItem('madrasa_pub_code');
+    if(saved){ document.getElementById('pCode').value = saved; loadPortal(); }
+};
+
+function pTab(id, el){
+    document.querySelectorAll('.sec').forEach(function(x){ x.classList.remove('active'); });
+    document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+    if(el) el.classList.add('active');
+}
+
+function loadPortal(){
+    var code = document.getElementById('pCode').value.trim().toUpperCase();
+    var stEl = document.getElementById('pStatus');
+    if(!code){ stEl.innerText = "অনুগ্রহ করে ৬ অক্ষরের অভিভাবক কোড দিন!"; return; }
+    stEl.style.color = "#0f766e"; stEl.innerText = "তথ্য খোঁজা হচ্ছে...";
+    dbRef.ref('public_portal/' + code).once('value').then(function(snap){
+        var val = snap.val();
+        if(!val){ stEl.style.color = "#dc2626"; stEl.innerText = "❌ এই কোডে কোনো মাদ্রাসার তথ্য পাওয়া যায়নি!"; return; }
+        localStorage.setItem('madrasa_pub_code', code);
+        pData = val;
+        stEl.innerText = "";
+        document.getElementById('pMName').innerText = val.name || "মাদ্রাসা পোর্টাল";
+        document.getElementById('pMAddr').innerText = val.addr || "";
+        document.getElementById('portalBody').style.display = 'block';
+
+        var clsList = Object.keys(val.st || {});
+        ['pCls', 'pRutCls'].forEach(function(id){
+            var sel = document.getElementById(id); sel.innerHTML = '';
+            clsList.forEach(function(c){ var op = document.createElement('option'); op.value = c; op.innerText = c; sel.appendChild(op); });
+        });
+        showParentRoutine();
+        showParentNotices();
+    }).catch(function(err){ stEl.style.color = "#dc2626"; stEl.innerText = "ডাটা লোড সমস্যা: " + err.message; });
+}
+function getGrade(pct){
+    if(pct >= 80) return {g: "A+", p: 5.00}; if(pct >= 70) return {g: "A", p: 4.00};
+    if(pct >= 60) return {g: "A-", p: 3.50}; if(pct >= 50) return {g: "B", p: 3.00};
+    if(pct >= 40) return {g: "C", p: 2.00}; if(pct >= 33) return {g: "D", p: 1.00};
+    return {g: "F", p: 0.00};
+}
+
+function findStudentResult(){
+    if(!pData) return;
+    var c = document.getElementById('pCls').value;
+    var ex = document.getElementById('pExam').value;
+    var exTitle = document.getElementById('pExam').options[document.getElementById('pExam').selectedIndex].text;
+    var roll = Number(document.getElementById('pRoll').value);
+    var area = document.getElementById('pResultArea');
+    if(!roll){ area.innerHTML = '<p style="text-align:center; color:#64748b;">শিক্ষার্থীর রোল নম্বর লিখুন</p>'; return; }
+
+    var students = (pData.st && pData.st[c]) ? pData.st[c] : [];
+    var subs = (pData.subjects && pData.subjects[c]) ? pData.subjects[c] : [];
+    var s = students.find(function(x){ return Number(x.r) === roll; });
+    if(!s){ area.innerHTML = '<p style="text-align:center; color:#dc2626;">❌ ' + c + ' শ্রেণিতে রোল ' + roll + ' পাওয়া যায়নি!</p>'; return; }
+
+    var marks = (s.marks && s.marks[ex]) ? s.marks[ex] : {};
+    var obt = 0, fullTot = 0, gpSum = 0, failed = false, rows = '';
+    subs.forEach(function(sub, idx){
+        var m = Number(marks[sub.name] || 0), f = Number(sub.full || 100);
+        var gi = getGrade(f > 0 ? (m/f)*100 : 0);
+        if(gi.g === "F") failed = true;
+        obt += m; fullTot += f; gpSum += gi.p;
+        rows += '<tr><td>' + (idx+1) + '</td><td style="text-align:left; font-weight:bold;">' + sub.name + '</td><td>' + f + '</td><td><b>' + m + '</b></td><td>' + gi.g + '</td></tr>';
+    });
+    var gpa = (subs.length > 0 && !failed) ? (gpSum / subs.length).toFixed(2) : "0.00";
+    var grade = failed ? "F" : getGrade(fullTot > 0 ? (obt/fullTot)*100 : 0).g;
+
+    area.innerHTML =
+        '<div class="ts-sheet">' +
+            '<div style="text-align:center; border-bottom:2px solid #0f766e; padding-bottom:6px;">' +
+                '<h3 style="margin:0; color:#0f766e;">' + pData.name + '</h3><small>' + pData.addr + '</small><br>' +
+                '<span style="background:#0f766e; color:white; padding:2px 12px; border-radius:4px; font-size:11.5px; display:inline-block; margin-top:4px;">' + exTitle + ' — নম্বরপত্র</span>' +
+            '</div>' +
+            '<div class="ts-info"><div><b>নাম:</b> ' + s.n + '</div><div><b>শ্রেণি:</b> ' + c + '</div><div><b>পিতা:</b> ' + (s.f || '-') + '</div><div><b>রোল:</b> ' + s.r + '</div></div>' +
+            '<table><thead><tr><th>নং</th><th style="text-align:left;">বিষয়</th><th>পূর্ণমান</th><th>প্রাপ্ত নম্বর</th><th>গ্রেড</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+            '<div class="ts-summary">' +
+                '<div class="ts-sum-box"><small>মোট নম্বর</small><b>' + obt + ' / ' + fullTot + '</b></div>' +
+                '<div class="ts-sum-box"><small>GPA / গ্রেড</small><b>' + gpa + ' (' + grade + ')</b></div>' +
+                '<div class="ts-sum-box"><small>ফলাফল</small><b style="color:' + (failed?'#dc2626':'#047857') + ';">' + (failed?'অনুত্তীর্ণ':'উত্তীর্ণ') + '</b></div>' +
+            '</div>' +
+            '<div class="noprint" style="text-align:center; margin-top:12px;"><button class="btn" style="background:#3b82f6;" onclick="window.print()">🖨️ মার্কশিট প্রিন্ট করুন</button></div>' +
+        '</div>';
+}
+
+function showParentRoutine(){
+    if(!pData) return;
+    var c = document.getElementById('pRutCls').value;
+    var list = (pData.routines && pData.routines[c]) ? pData.routines[c] : [];
+    var area = document.getElementById('pRutArea');
+    if(list.length === 0){ area.innerHTML = '<p style="text-align:center; color:#64748b;">এই শ্রেণির রুটিন এখনো প্রকাশিত হয়নি</p>'; return; }
+    var rows = list.map(function(r){ return '<tr><td>' + (r.date||'-') + '</td><td>' + (r.day||'-') + '</td><td><b>' + r.sub + '</b></td><td>' + r.time + '</td></tr>'; }).join('');
+    area.innerHTML = '<h4 style="margin:0 0 6px 0; color:#0f766e; text-align:center;">' + c + ' শ্রেণির পরীক্ষার সময়সূচি</h4><table><thead><tr><th>তারিখ</th><th>বার</th><th>বিষয়</th><th>সময়</th></tr></thead><tbody>' + rows + '</tbody></table>';
+}
+
+function showParentNotices(){
+    if(!pData) return;
+    var list = pData.notices || [];
+    var area = document.getElementById('pNotArea');
+    var banner = document.getElementById('latestNoticeBanner');
+    if(list.length === 0){
+        banner.style.display = 'none';
+        area.innerHTML = '<p style="text-align:center; color:#64748b;">কোনো নোটিশ বা বিজ্ঞপ্তি প্রকাশিত হয়নি</p>';
+        return;
+    }
+    var latest = list[0];
+    banner.style.display = 'block';
+    banner.innerHTML = '<div style="display:flex; justify-content:space-between; align-items:center;"><b style="color:#b45309; font-size:13.5px;">📢 সর্বশেষ বিজ্ঞপ্তি: ' + latest.title + '</b><small style="color:#78350f;">' + latest.date + '</small></div>' +
+        '<p style="margin:4px 0 6px 0; font-size:12.5px; color:#334155;">' + latest.body + '</p>' +
+        '<a href="javascript:void(0)" onclick="pTab(\'secNot\', document.getElementById(\'tbNot\'))" style="font-size:12px; color:#047857; font-weight:bold;">সব নোটিশ দেখুন (' + list.length + 'টি) →</a>';
+
+    area.innerHTML = list.map(function(n){
+        return '<div style="border-left:4px solid #d97706; background:#fffbeb; padding:12px; border-radius:6px; margin-bottom:10px;">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center;"><b style="color:#b45309; font-size:14px;">📌 ' + n.title + '</b><small style="color:#64748b;">তারিখ: ' + n.date + '</small></div>' +
+            '<p style="margin:8px 0 0 0; font-size:13.5px; line-height:1.6; white-space:pre-line; color:#1e293b;">' + n.body + '</p></div>';
+    }).join('');
+}
+</script>
+</body>
+</html>
