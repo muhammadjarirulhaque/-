@@ -6,16 +6,17 @@
 <title>মাদ্রাসা ম্যানেজমেন্ট সফটওয়্যার | Muhammad Jarirul Haque</title>
 <style>
 body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; background: #f1f5f9; color: #1e293b; }
-#lock { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(6px); display: flex; justify-content: center; align-items: center; z-index: 999; padding: 15px; box-sizing: border-box; }
-.lbox { background: white; padding: 28px 22px; border-radius: 18px; width: 100%; max-width: 360px; text-align: center; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2); }
+#lock { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(6px); display: flex; justify-content: center; align-items: center; z-index: 999; padding: 15px; box-sizing: border-box; overflow-y: auto; }
+.lbox { background: white; padding: 26px 22px; border-radius: 18px; width: 100%; max-width: 370px; text-align: center; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25); }
 .lbox h2 { margin: 0 0 6px 0; color: #0f766e; font-size: 20px; }
-.lbox p.sub { font-size: 13px; color: #64748b; margin: 0 0 18px 0; }
-.lbox input[type="email"], .lbox input[type="password"] { width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; box-sizing: border-box; outline: none; }
-.rem-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #334155; margin-bottom: 16px; text-align: left; }
-.btn-main { background: #047857; color: white; width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; margin-bottom: 12px; }
-.btn-row { display: flex; gap: 10px; }
+.lbox p.sub { font-size: 13px; color: #64748b; margin: 0 0 16px 0; }
+.lbox input[type="email"], .lbox input[type="password"] { width: 100%; padding: 11px; margin-bottom: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; box-sizing: border-box; outline: none; }
+.rem-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #334155; margin-bottom: 14px; text-align: left; }
+.btn-main { background: #047857; color: white; width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; margin-bottom: 10px; }
+.btn-row { display: flex; gap: 8px; }
 .btn-sub { flex: 1; background: #047857; color: white; padding: 10px 6px; border: none; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; }
 .btn-sub.outline { background: #065f46; }
+.btn-parent { display: block; background: #eff6ff; border: 1.5px solid #3b82f6; color: #1d4ed8; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: bold; text-decoration: none; margin-top: 12px; }
 .top { background: #0f766e; color: white; padding: 15px; text-align: center; }
 .top h2 { margin: 0 0 4px 0; font-size: 20px; }
 .btn { padding: 7px 10px; border: none; border-radius: 5px; color: white; font-weight: bold; margin: 2px; font-size: 12px; cursor: pointer; }
@@ -24,8 +25,11 @@ body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; background: #f1f5
 .card small { color: #475569; display: block; font-size: 11px; font-weight: 600; margin-bottom: 3px; }
 .card b { font-size: 16px; color: #0f766e; }
 .tabs { display: flex; gap: 6px; padding: 0 12px; overflow-x: auto; }
-.tab { flex: 1; padding: 10px; background: white; border: 2px solid #0f766e; color: #0f766e; font-weight: bold; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.tab { flex: 0 0 auto; padding: 9px 13px; background: white; border: 2px solid #0f766e; color: #0f766e; font-weight: bold; border-radius: 6px; cursor: pointer; white-space: nowrap; font-size: 13px; }
 .tab.active { background: #0f766e; color: white; }
+.sub-tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; }
+.sub-tab { flex: 1; padding: 8px; background: #f8fafc; border: 1.5px solid #cbd5e1; color: #334155; font-weight: bold; border-radius: 6px; cursor: pointer; font-size: 12px; white-space: nowrap; }
+.sub-tab.active { background: #047857; color: white; border-color: #047857; }
 .box { display: none; background: white; margin: 12px; padding: 12px; border-radius: 8px; overflow-x: auto; }
 .box.active { display: block; }
 .fee-bar { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 8px; border-radius: 6px; margin: 8px 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; }
@@ -33,25 +37,32 @@ body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; background: #f1f5
 table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
 th, td { border: 1px solid #cbd5e1; padding: 5px; text-align: center; white-space: nowrap; }
 th { background: #0f766e; color: white; position: sticky; top: 0; }
-input, select { padding: 5px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 12px; }
-td input { width: 50px; text-align: center; }
-td input.txt { width: 110px; text-align: left; }
-.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000; }
-.memo { background: white; width: 90%; max-width: 400px; padding: 20px; border: 3px solid #0f766e; border-radius: 8px; font-size: 13px; }
+input, select, textarea { padding: 6px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 12px; }
+td input { width: 46px; text-align: center; }
+td input.txt { width: 105px; text-align: left; }
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); justify-content: center; align-items: center; z-index: 1000; }
+.memo { background: white; width: 92%; max-width: 410px; padding: 18px; border: 3px solid #0f766e; border-radius: 8px; font-size: 13px; }
 .mrow { display: flex; justify-content: space-between; margin: 5px 0; }
-.admit-page { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; row-gap: 16px; width: 100%; padding: 14px; background: white; box-sizing: border-box; margin-bottom: 15px; page-break-after: always; break-after: page; }
-.admit-page:last-child { page-break-after: auto; break-after: auto; margin-bottom: 0; }
-.admit-card { border: 2px solid #0f766e; border-radius: 6px; padding: 10px 12px; background: white; font-size: 11.5px; height: 295px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; page-break-inside: avoid; break-inside: avoid; }
+.admit-page { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; padding: 12px; background: white; box-sizing: border-box; margin-bottom: 12px; page-break-after: always; break-after: page; }
+.admit-card { border: 2px solid #0f766e; border-radius: 6px; padding: 10px 12px; background: white; font-size: 11.5px; height: 290px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; page-break-inside: avoid; break-inside: avoid; }
 .admit-head { text-align: center; border-bottom: 1.5px dashed #0f766e; padding-bottom: 4px; margin-bottom: 4px; }
 .admit-row { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 3px 0; }
-.dev-credit { text-align: center; font-size: 10px; color: #64748b; margin-top: 10px; padding-top: 4px; border-top: 1px dashed #cbd5e1; }
+.ts-sheet { border: 2.5px solid #0f766e; padding: 16px; background: white; border-radius: 6px; max-width: 760px; margin: auto; }
+.ts-info { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f8fafc; border: 1px solid #cbd5e1; padding: 8px 12px; border-radius: 6px; margin: 10px 0; font-size: 12px; }
+.ts-summary { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; text-align: center; }
+.ts-sum-box { border: 1.5px solid #0f766e; border-radius: 5px; padding: 6px 4px; background: #f0fdf4; }
+.ts-sum-box small { display: block; font-size: 10.5px; color: #334155; }
+.ts-sum-box b { font-size: 14px; color: #047857; }
+.combo-wrap { border: 2.5px solid #047857; border-radius: 8px; padding: 12px; background: white; max-width: 780px; margin: auto; }
+.combo-top { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border-bottom: 2px dashed #047857; padding-bottom: 10px; margin-bottom: 10px; }
+.combo-box { border: 1.5px solid #047857; border-radius: 6px; padding: 8px; background: #f8fafc; }
+.dev-credit { text-align: center; font-size: 10px; color: #64748b; margin-top: 8px; padding-top: 4px; border-top: 1px dashed #cbd5e1; }
 @media print {
     @page { size: A4 portrait; margin: 8mm; }
     html, body { height: auto !important; overflow: visible !important; background: white !important; margin: 0 !important; padding: 0 !important; }
     body > *:not(.printing-now) { display: none !important; }
     .printing-now { display: block !important; position: static !important; width: 100% !important; background: none !important; padding: 0 !important; margin: 0 !important; }
-    .memo, .admit-box, .rep-box { width: 100% !important; max-width: 100% !important; box-shadow: none !important; margin: 0 !important; box-sizing: border-box !important; }
-    .rep-box { border: 2px solid #0f766e !important; padding: 14px !important; }
+    .memo, .admit-box, .rep-box, .print-box { width: 100% !important; max-width: 100% !important; box-shadow: none !important; margin: 0 !important; box-sizing: border-box !important; }
     .memo { border: 2px solid #0f766e !important; padding: 14px !important; max-width: 420px !important; margin: auto !important; }
     .admit-page { gap: 14px !important; padding: 4px !important; margin-bottom: 0 !important; }
     .admit-card { height: 86mm !important; margin: 0 !important; }
@@ -63,7 +74,7 @@ td input.txt { width: 110px; text-align: left; }
 <div id="lock">
     <div class="lbox">
         <h2>🕌 মাদ্রাসা ম্যানেজমেন্ট পোর্টাল</h2>
-        <p class="sub">আপনার প্রতিষ্ঠানের অ্যাকাউন্টে লগইন করুন</p>
+        <p class="sub">শিক্ষক ও পরিচালকদের লগইন প্যানেল</p>
         <input type="email" id="uEmail" placeholder="ইমেইল ঠিকানা">
         <input type="password" id="uPass" placeholder="পাসওয়ার্ড">
         <div class="rem-row"><input type="checkbox" id="remMe" checked><label for="remMe">এই ডিভাইসে লগইন মনে রাখুন</label></div>
@@ -72,8 +83,9 @@ td input.txt { width: 110px; text-align: left; }
             <button class="btn-sub" id="btnReg">নতুন অ্যাকাউন্ট খুলুন</button>
             <button class="btn-sub outline" id="btnReset">পাসওয়ার্ড ভুলে গেছেন?</button>
         </div>
+        <a href="result.html" class="btn-parent">🎓 অভিভাবক কর্নার: ফলাফল, রুটিন ও নোটিশ দেখুন</a>
         <p id="authMsg" style="font-size:12px; color:#dc2626; margin-top:10px; margin-bottom:0;"></p>
-        <div style="margin-top:16px; padding-top:10px; border-top:1px dashed #cbd5e1; font-size:11.5px; color:#64748b;">
+        <div style="margin-top:14px; padding-top:10px; border-top:1px dashed #cbd5e1; font-size:11.5px; color:#64748b;">
             💻 সফটওয়্যার ডিজাইন ও ডেভেলপমেন্ট:<br>
             <b style="color:#0f766e; font-size:12.5px;">Muhammad Jarirul Haque</b>
         </div>
@@ -81,7 +93,10 @@ td input.txt { width: 110px; text-align: left; }
 </div>
 <div class="top">
     <h2 id="mName">Muhammad Jarirul Haque</h2>
-    <p id="mAddr" style="margin:0 0 10px 0; font-size:12px;">দ্বীনি শিক্ষার এক নির্ভরযোগ্য প্রতিষ্ঠান</p>
+    <p id="mAddr" style="margin:0 0 8px 0; font-size:12px;">দ্বীনি শিক্ষার এক নির্ভরযোগ্য প্রতিষ্ঠান</p>
+    <div style="font-size:11px; margin-bottom:8px; background:rgba(255,255,255,0.15); display:inline-block; padding:2px 10px; border-radius:12px;">
+        অভিভাবক কোড: <b id="pubCodeDisp">...</b>
+    </div><br>
     <button class="btn" style="background:#f59e0b;" onclick="editName()">✏️ নাম এডিট</button>
     <button class="btn" style="background:#10b981;" onclick="saveAll()">☁️ ক্লাউড সেভ</button>
     <button class="btn" style="background:#3b82f6;" onclick="backup()">📥 ব্যাকআপ</button>
@@ -92,6 +107,9 @@ td input.txt { width: 110px; text-align: left; }
 <div class="tabs" style="margin-top:12px;">
     <button class="tab active" id="tabHome" onclick="tab('b0', this)">🏠 হোম</button>
     <button class="tab" id="tabSt" onclick="tab('b1', this)">👨‍🎓 শিক্ষার্থী</button>
+    <button class="tab" id="tabRes" onclick="tab('b4', this)">📊 ফলাফল ও মার্কশিট</button>
+    <button class="tab" id="tabRut" onclick="tab('b5', this)">📅 পরীক্ষার রুটিন</button>
+    <button class="tab" id="tabNot" onclick="tab('b6', this)">📢 নোটিশ বোর্ড</button>
     <button class="tab" id="tabTc" onclick="tab('b2', this)">👨‍🏫 শিক্ষক</button>
     <button class="tab" id="tabTx" onclick="tab('b3', this)">💰 আয়-ব্যয়</button>
 </div>
@@ -108,13 +126,16 @@ td input.txt { width: 110px; text-align: left; }
     <div style="background:white; padding:12px; border-radius:8px; margin-top:10px; box-shadow:0 1px 3px rgba(0,0,0,0.08);">
         <div style="font-weight:bold; color:#0f766e; margin-bottom:8px; font-size:13px;">⚡ দ্রুত কাজ করুন:</div>
         <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
-            <button class="btn" style="background:#10b981; padding:10px;" onclick="tab('b1', document.getElementById('tabSt')); addSt();">+ নতুন ছাত্র যোগ</button>
+            <button class="btn" style="background:#047857; padding:10px;" onclick="tab('b4', document.getElementById('tabRes'))">📊 ফলাফল ও মার্কশিট</button>
+            <button class="btn" style="background:#2563eb; padding:10px;" onclick="tab('b5', document.getElementById('tabRut'))">📅 পরীক্ষার রুটিন</button>
+            <button class="btn" style="background:#d97706; padding:10px;" onclick="tab('b6', document.getElementById('tabNot'))">📢 নোটিশ বোর্ড</button>
             <button class="btn" style="background:#8b5cf6; padding:10px;" onclick="openAdmit()">🎫 প্রবেশপত্র প্রিন্ট</button>
-            <button class="btn" style="background:#3b82f6; padding:10px;" onclick="openReport()">🖨️ আয়-ব্যয় রিপোর্ট</button>
-            <button class="btn" style="background:#0f766e; padding:10px;" onclick="saveAll()">☁️ ক্লাউড সেভ</button>
+            <button class="btn" style="background:#0f766e; padding:10px;" onclick="openReport()">🖨️ আয়-ব্যয় রিপোর্ট</button>
+            <button class="btn" style="background:#10b981; padding:10px;" onclick="saveAll()">☁️ ক্লাউড সেভ</button>
         </div>
     </div>
 </div>
+
 <div id="b1" class="box">
     <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
         <select id="cls" onchange="drawSt()"></select>
@@ -140,6 +161,120 @@ td input.txt { width: 110px; text-align: left; }
     <button class="btn" style="background:#10b981;" onclick="addTx()">+ যোগ</button>
     <button class="btn" style="background:#3b82f6;" onclick="openReport()">🖨️ আয়-ব্যয় রিপোর্ট প্রিন্ট</button>
     <table id="t3"></table>
+</div>
+<div id="b4" class="box">
+    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:10px; background:#f0fdf4; padding:8px; border-radius:6px;">
+        <b>শ্রেণি:</b>
+        <select id="resCls" onchange="drawResultAll()" style="font-weight:bold; color:#0f766e;"></select>
+        <b>পরীক্ষা:</b>
+        <select id="resExam" onchange="drawResultAll()" style="font-weight:bold; color:#0f766e;">
+            <option value="ex1">১ম সাময়িক পরীক্ষা</option>
+            <option value="ex2">২য় সাময়িক পরীক্ষা</option>
+            <option value="ex3">বার্ষিক পরীক্ষা</option>
+        </select>
+        <button class="btn" style="background:#047857;" onclick="addSubject()">+ বিষয় যোগ</button>
+        <button class="btn" style="background:#dc2626;" onclick="delSubject()">- বিষয় মুছুন</button>
+        <button class="btn" style="background:#10b981;" onclick="saveAll()">☁️ ফলাফল সেভ</button>
+    </div>
+
+    <div class="sub-tabs">
+        <button class="sub-tab active" id="stRes1" onclick="resSubTab('master', this)">📋 শ্রেণিভিত্তিক মাস্টার ফলাফল</button>
+        <button class="sub-tab" id="stRes2" onclick="resSubTab('transcript', this)">📜 স্বতন্ত্র একাডেমিক মার্কশিট</button>
+        <button class="sub-tab" id="stRes3" onclick="resSubTab('combo', this)">🪪 বেতন ও ফলাফল কার্ড</button>
+    </div>
+
+    <div id="resViewMaster">
+        <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <input type="text" id="resSearch" onkeyup="drawMasterTable()" placeholder="🔍 রোল বা নাম লিখে খুঁজুন..." style="width:190px;">
+            <div>
+                <button class="btn" style="background:#3b82f6;" onclick="printSection('masterPrintBox')">🖨️ ফলাফল পত্র প্রিন্ট</button>
+                <button class="btn" style="background:#10b981;" onclick="sharePDF('masterPrintBox', 'Class_Result')">📤 PDF শেয়ার</button>
+            </div>
+        </div>
+        <div id="masterPrintBox" style="background:white; padding:10px;">
+            <div style="text-align:center; border-bottom:2px solid #0f766e; padding-bottom:6px; margin-bottom:8px;">
+                <h3 id="mpTitle" style="margin:0; color:#0f766e;"></h3>
+                <small id="mpAddr"></small><br>
+                <span id="mpSub" style="background:#0f766e; color:white; padding:2px 10px; border-radius:4px; font-size:11px; display:inline-block; margin-top:4px;"></span>
+            </div>
+            <div style="overflow-x:auto;"><table id="tMaster"></table></div>
+            <div class="dev-credit">Software Developed by: <b>Muhammad Jarirul Haque</b></div>
+        </div>
+    </div>
+
+    <div id="resViewTranscript" style="display:none;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; margin-bottom:10px; background:#f8fafc; padding:8px; border-radius:6px;">
+            <div>
+                <b>শিক্ষার্থী নির্বাচন করুন:</b>
+                <select id="tsStudent" onchange="drawTranscript()" style="font-weight:bold; color:#0f766e;"></select>
+            </div>
+            <div>
+                <button class="btn" style="background:#3b82f6;" onclick="printSection('tsPrintBox')">🖨️ মার্কশিট প্রিন্ট</button>
+                <button class="btn" style="background:#10b981;" onclick="sharePDF('tsPrintBox', 'Marksheet')">📤 PDF শেয়ার</button>
+            </div>
+        </div>
+        <div id="tsPrintBox"></div>
+    </div>
+
+    <div id="resViewCombo" style="display:none;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; margin-bottom:10px; background:#f8fafc; padding:8px; border-radius:6px;">
+            <div>
+                <b>শিক্ষার্থী নির্বাচন করুন:</b>
+                <select id="cbStudent" onchange="drawComboCard()" style="font-weight:bold; color:#0f766e;"></select>
+            </div>
+            <div>
+                <button class="btn" style="background:#3b82f6;" onclick="printSection('cbPrintBox')">🖨️ কার্ড প্রিন্ট (A4)</button>
+                <button class="btn" style="background:#10b981;" onclick="sharePDF('cbPrintBox', 'Salary_Result_Card')">📤 PDF শেয়ার</button>
+            </div>
+        </div>
+        <div id="cbPrintBox"></div>
+    </div>
+</div>
+<div id="b5" class="box">
+    <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center; margin-bottom:10px; background:#eff6ff; padding:8px; border-radius:6px;">
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <b>শ্রেণি:</b>
+            <select id="rutCls" onchange="drawRoutine()" style="font-weight:bold; color:#1d4ed8;"></select>
+            <input type="text" id="rutExamName" value="১ম সাময়িক পরীক্ষার সময়সূচি - ২০২৬" onkeyup="drawRoutine()" style="width:210px;">
+        </div>
+        <div>
+            <button class="btn" style="background:#3b82f6;" onclick="printSection('rutPrintBox')">🖨️ রুটিন প্রিন্ট</button>
+            <button class="btn" style="background:#10b981;" onclick="sharePDF('rutPrintBox', 'Exam_Routine')">📤 PDF শেয়ার</button>
+        </div>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+        <input type="date" id="rtDate">
+        <input type="text" id="rtDay" placeholder="বার (যেমন: শনিবার)" style="width:100px;">
+        <input type="text" id="rtSub" placeholder="বিষয়ের নাম" style="width:140px;">
+        <input type="text" id="rtTime" placeholder="সময় (সকাল ১০:০০ - ১:০০)" style="width:155px;">
+        <button class="btn" style="background:#047857;" onclick="addRoutineRow()">+ রুটিনে যোগ</button>
+    </div>
+    <div id="rutPrintBox" style="background:white; padding:12px; border:2px solid #0f766e; border-radius:6px;">
+        <div style="text-align:center; border-bottom:2px solid #0f766e; padding-bottom:6px; margin-bottom:10px;">
+            <h3 id="rpRutName" style="margin:0; color:#0f766e;"></h3>
+            <small id="rpRutAddr"></small><br>
+            <span id="rpRutSub" style="background:#0f766e; color:white; padding:2px 12px; border-radius:4px; font-size:12px; display:inline-block; margin-top:4px;"></span>
+        </div>
+        <table id="tRoutine"></table>
+        <div style="display:flex; justify-content:space-between; margin-top:35px; font-size:11px;">
+            <span style="border-top:1px solid #333; padding-top:3px;">পরীক্ষা নিয়ন্ত্রক</span>
+            <span style="border-top:1px solid #333; padding-top:3px;">মুহতামিম / অধ্যক্ষের স্বাক্ষর</span>
+        </div>
+        <div class="dev-credit">Software Developed by: <b>Muhammad Jarirul Haque</b></div>
+    </div>
+</div>
+
+<div id="b6" class="box">
+    <div style="background:#fffbeb; border:1px solid #fde68a; padding:10px; border-radius:6px; margin-bottom:12px;">
+        <b style="color:#b45309; display:block; margin-bottom:6px;">📢 নতুন বিজ্ঞপ্তি / নোটিশ প্রকাশ করুন (অভিভাবক প্যানেলেও দেখা যাবে):</b>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+            <input type="date" id="ntDate">
+            <input type="text" id="ntTitle" placeholder="নোটিশের শিরোনাম (যেমন: পবিত্র ঈদ-উল-ফিতরের ছুটি প্রসঙ্গে)" style="flex:1; min-width:200px;">
+        </div>
+        <textarea id="ntBody" rows="3" placeholder="বিস্তারিত বিবরণ লিখুন (মাদ্রাসা বন্ধের তারিখ, খোলার তারিখ ও সময়সূচি)..." style="width:100%; box-sizing:border-box; margin-bottom:6px;"></textarea>
+        <button class="btn" style="background:#d97706; padding:8px 14px;" onclick="addNotice()">📢 নোটিশ প্রকাশ ও সেভ করুন</button>
+    </div>
+    <div id="noticeList"></div>
 </div>
 <div id="memoModal" class="modal">
     <div id="memoBox" class="memo">
@@ -185,12 +320,11 @@ td input.txt { width: 110px; text-align: left; }
                     <option value="দ্বিতীয় সাময়িক পরীক্ষা - ২০২৬">দ্বিতীয় সাময়িক পরীক্ষা</option>
                     <option value="বার্ষিক পরীক্ষা - ২০২৬">বার্ষিক পরীক্ষা</option>
                     <option value="মাসিক মূল্যায়ন পরীক্ষা - ২০২৬">মাসিক মূল্যায়ন পরীক্ষা</option>
-                    <option value="নির্বাচনী পরীক্ষা - ২০২৬">নির্বাচনী পরীক্ষা</option>
                 </select>
-                <input type="text" id="exTitle" value="প্রথম সাময়িক পরীক্ষা - ২০২৬" onkeyup="drawAdmit()" placeholder="নিজে লিখুন বা এডিট করুন..." style="width:190px; padding:6px;">
+                <input type="text" id="exTitle" value="প্রথম সাময়িক পরীক্ষা - ২০২৬" onkeyup="drawAdmit()" style="width:185px; padding:6px;">
             </div>
             <div>
-                <button class="btn" style="background:#3b82f6;" onclick="printOnly('admitModal')">🖨️ প্রিন্ট (A4 - ৬টি)</button>
+                <button class="btn" style="background:#3b82f6;" onclick="printOnly('admitModal')">🖨️ প্রিন্ট (A4)</button>
                 <button class="btn" style="background:#10b981;" onclick="sharePDF('admitArea', 'Admit_Cards')">📤 PDF শেয়ার</button>
                 <button class="btn" style="background:#dc2626;" onclick="document.getElementById('admitModal').style.display='none'">বন্ধ করুন</button>
             </div>
@@ -198,6 +332,7 @@ td input.txt { width: 110px; text-align: left; }
         <div id="admitArea"></div>
     </div>
 </div>
+
 <div id="reportModal" class="modal" style="overflow-y:auto; align-items:flex-start; padding:15px;">
     <div id="repBox" class="rep-box" style="background:white; width:95%; max-width:750px; padding:20px; border:2px solid #0f766e; border-radius:8px; margin:auto; font-size:13px;">
         <div style="text-align:center; border-bottom:2px solid #0f766e; padding-bottom:8px; margin-bottom:12px;">
@@ -221,6 +356,27 @@ td input.txt { width: 110px; text-align: left; }
         </div>
     </div>
 </div>
+<div id="noticeModal" class="modal">
+    <div id="ntPrintBox" class="memo" style="max-width:520px; border-width:2px;">
+        <div style="text-align:center; border-bottom:2px solid #0f766e; padding-bottom:8px; margin-bottom:12px;">
+            <h2 id="ntPName" style="margin:0; color:#0f766e;"></h2>
+            <small id="ntPAddr"></small><br>
+            <span style="background:#d97706; color:white; padding:2px 14px; border-radius:4px; font-size:12px; display:inline-block; margin-top:5px; font-weight:bold;">জরুরি বিজ্ঞপ্তি / নোটিশ</span>
+        </div>
+        <div style="text-align:right; font-size:12px; margin-bottom:8px;">তারিখ: <b id="ntPDate"></b></div>
+        <h3 id="ntPTitle" style="color:#0f766e; text-align:center; margin:6px 0 12px 0; text-decoration:underline;"></h3>
+        <div id="ntPBody" style="font-size:13.5px; line-height:1.7; text-align:justify; white-space:pre-line; min-height:120px;"></div>
+        <div style="text-align:right; margin-top:45px; font-size:12px;">
+            <span style="border-top:1px solid #333; padding-top:4px; display:inline-block; min-width:130px; text-align:center;">মুহতামিম / অধ্যক্ষের স্বাক্ষর</span>
+        </div>
+        <div class="dev-credit">Software Developed by: <b>Muhammad Jarirul Haque</b></div>
+        <div class="noprint" style="text-align:center; margin-top:14px;">
+            <button class="btn" style="background:#3b82f6;" onclick="printOnly('noticeModal')">🖨️ প্রিন্ট</button>
+            <button class="btn" style="background:#10b981;" onclick="sharePDF('ntPrintBox', 'Official_Notice')">📤 PDF শেয়ার</button>
+            <button class="btn" style="background:#dc2626;" onclick="document.getElementById('noticeModal').style.display='none'">বন্ধ করুন</button>
+        </div>
+    </div>
+</div>
 
 <div class="noprint" style="text-align:center; padding:14px 10px; margin-top:20px; font-size:12px; color:#475569; border-top:1px solid #cbd5e1; background:white;">
     🕌 মাদ্রাসা ম্যানেজমেন্ট সফটওয়্যার | ডিজাইন ও ডেভেলপমেন্ট: <b style="color:#0f766e;">Muhammad Jarirul Haque</b>
@@ -229,8 +385,6 @@ td input.txt { width: 110px; text-align: left; }
 <script>
 var pdfCdn = ["cdnjs", "cloudflare", "com"].join(".");
 document.write('<scr' + 'ipt src="https://' + pdfCdn + '/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></scr' + 'ipt>');
-</script>
-<script>
 var cdnHost = ["www", "gstatic", "com"].join(".");
 var cdnPath = "/firebasejs/8.10.1/";
 ["firebase-app.js", "firebase-auth.js", "firebase-database.js"].forEach(function(file) {
@@ -254,16 +408,22 @@ var firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 var auth = firebase.auth();
-var database = firebase.database();
+var dbRef = firebase.database();
 var currentUser = null;
 var mNames = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
 
 function z(n){ var a=new Array(); for(var i=0;i<n;i++) a.push(0); return a; }
-function m100(){ var a=new Array(); for(var i=1;i<=20;i++) a.push({r:i, n:i+" নং ছাত্র", f:"", p:"01700000000", m:z(12), e:z(4), d:0}); return a; }
+function m100(){ var a=new Array(); for(var i=1;i<=20;i++) a.push({r:i, n:i+" নং ছাত্র", f:"", p:"01700000000", m:z(12), e:z(4), d:0, marks:{}}); return a; }
 function getDefaultDB(){
     return {
         memoCnt: 1, name: "আপনার মাদ্রাসার নাম লিখুন", addr: "দ্বীনি শিক্ষার এক নির্ভরযোগ্য প্রতিষ্ঠান",
         fees: { "প্রথম শ্রেণি": {m:250, a:2500, e:200}, "নূরানী ১ম": {m:500, a:1000, e:200} },
+        subjects: {
+            "প্রথম শ্রেণি": [{name:"কুরআন মাজীদ", full:100},{name:"বাংলা", full:100},{name:"গণিত", full:100},{name:"ইংরেজি", full:100}],
+            "নূরানী ১ম": [{name:"কায়দা ও আমপারা", full:100},{name:"বাংলা", full:100},{name:"গণিত", full:100}]
+        },
+        routines: {},
+        notices: [],
         st: { "প্রথম শ্রেণি": m100(), "নূরানী ১ম": m100() },
         tc: [{n:"মাওলানা আব্দুর রহমান", r:"মুহতামিম", p:"01800000000", b:10000, m:z(12), ex:z(5)}],
         tx: new Array()
@@ -271,8 +431,15 @@ function getDefaultDB(){
 }
 var db = getDefaultDB();
 auth.onAuthStateChanged(function(user) {
-    if (user) { currentUser = user; document.getElementById('lock').style.display = 'none'; loadCloudData(); }
-    else { currentUser = null; document.getElementById('lock').style.display = 'flex'; }
+    if (user) {
+        currentUser = user;
+        document.getElementById('lock').style.display = 'none';
+        document.getElementById('pubCodeDisp').innerText = user.uid.substring(0, 6).toUpperCase();
+        loadCloudData();
+    } else {
+        currentUser = null;
+        document.getElementById('lock').style.display = 'flex';
+    }
 });
 
 document.getElementById('btnLogin').onclick = function(){
@@ -300,23 +467,51 @@ document.getElementById('btnReset').onclick = function(){
 };
 
 function logoutUser(){ if(confirm("আপনি কি লগআউট করতে চান?")){ auth.signOut(); } }
+
 function loadCloudData(){
     if(!currentUser) return;
-    database.ref('madrasas/' + currentUser.uid).once('value').then(function(snapshot) {
+    dbRef.ref('madrasas/' + currentUser.uid).once('value').then(function(snapshot) {
         var data = snapshot.val();
         if(data && data.st && Object.keys(data.st).length > 0){
             db = data;
-            if(!db.fees) db.fees = {}; if(!db.tc) db.tc = new Array(); if(!db.tx) db.tx = new Array();
+            if(!db.fees) db.fees = {};
+            if(!db.subjects) db.subjects = {};
+            if(!db.routines) db.routines = {};
+            if(!db.notices) db.notices = [];
+            if(!db.tc) db.tc = [];
+            if(!db.tx) db.tx = [];
         } else { db = getDefaultDB(); saveAll(true); }
         start();
     });
 }
+function syncPublicPortal(){
+    if(!currentUser) return;
+    var code = currentUser.uid.substring(0, 6).toUpperCase();
+    var pubSt = {};
+    Object.keys(db.st || {}).forEach(function(c){
+        pubSt[c] = (db.st[c] || []).map(function(s){
+            return { r: s.r, n: s.n, f: s.f || "", marks: s.marks || {} };
+        });
+    });
+    var pubData = {
+        name: db.name,
+        addr: db.addr,
+        subjects: db.subjects || {},
+        routines: db.routines || {},
+        notices: db.notices || [],
+        st: pubSt
+    };
+    dbRef.ref('public_portal/' + code).set(pubData);
+}
+
 function saveAll(silent){
     if(!currentUser) return;
-    database.ref('madrasas/' + currentUser.uid).set(db).then(function() {
-        if(!silent) alert("✅ সব তথ্য ক্লাউডে সফলভাবে সেভ হয়েছে!");
+    dbRef.ref('madrasas/' + currentUser.uid).set(db).then(function() {
+        syncPublicPortal();
+        if(!silent) alert("✅ সব তথ্য ও অভিভাবক প্যানেলের ডাটা ক্লাউডে সেভ হয়েছে!");
     }).catch(function(err) { alert("❌ সেভ করতে সমস্যা হয়েছে: " + err.message); });
 }
+
 function editName(){
     var n = prompt("প্রতিষ্ঠানের নাম:", db.name); var a = prompt("স্লোগান / ঠিকানা:", db.addr);
     if(n) db.name = n; if(a) db.addr = a; saveAll(true); start();
@@ -325,6 +520,9 @@ function tab(id, el){
     document.querySelectorAll('.box').forEach(function(x){ x.classList.remove('active'); });
     document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('active'); });
     document.getElementById(id).classList.add('active'); if(el) el.classList.add('active');
+    if(id === 'b4') drawResultAll();
+    if(id === 'b5') drawRoutine();
+    if(id === 'b6') drawNotices();
 }
 function setFee(type, val){
     var c = document.getElementById('cls').value;
@@ -333,33 +531,68 @@ function setFee(type, val){
 }
 function addCls(){
     var c = prompt("নতুন ক্লাসের নাম:"); if(!c) return;
-    db.st[c] = m100(); db.fees[c] = {m:500, a:1000, e:200}; drawCls(c); drawSt(); saveAll(true);
+    db.st[c] = m100(); db.fees[c] = {m:500, a:1000, e:200};
+    db.subjects[c] = [{name:"কুরআন মাজীদ", full:100},{name:"বাংলা", full:100},{name:"গণিত", full:100}];
+    syncAllClassDropdowns(c); drawSt(); saveAll(true);
 }
 function editCls(){
     var o = document.getElementById('cls').value; var n = prompt("নতুন নাম:", o);
-    if(!n || n===o) return; db.st[n] = db.st[o]; delete db.st[o];
+    if(!n || n===o) return;
+    db.st[n] = db.st[o]; delete db.st[o];
     db.fees[n] = db.fees[o] || {m:0, a:0, e:0}; delete db.fees[o];
-    drawCls(n); drawSt(); saveAll(true);
+    db.subjects[n] = db.subjects[o] || []; delete db.subjects[o];
+    db.routines[n] = db.routines[o] || []; delete db.routines[o];
+    syncAllClassDropdowns(n); drawSt(); saveAll(true);
 }
 function delCls(){
     var c = document.getElementById('cls').value;
     if(!c) return;
     if(Object.keys(db.st).length <= 1){ alert("অন্তত একটি ক্লাস থাকতে হবে!"); return; }
-    if(confirm("আপনি কি '" + c + "' ক্লাসটি এবং এর সব ছাত্রের তথ্য স্থায়ীভাবে মুছে ফেলতে চান?")){
-        delete db.st[c]; delete db.fees[c]; drawCls(); drawSt(); saveAll(true);
+    if(confirm("আপনি কি '" + c + "' ক্লাসটি স্থায়ীভাবে মুছে ফেলতে চান?")){
+        delete db.st[c]; delete db.fees[c]; delete db.subjects[c]; delete db.routines[c];
+        syncAllClassDropdowns(); drawSt(); saveAll(true);
     }
 }
-function drawCls(sel){
-    var s = document.getElementById('cls'); var cur = sel || s.value; s.innerHTML='';
-    Object.keys(db.st).forEach(function(k){
-        var op = document.createElement('option'); op.value=k; op.innerText=k;
-        if(k===cur) op.selected=true; s.appendChild(op);
+function syncAllClassDropdowns(sel){
+    var keys = Object.keys(db.st);
+    ['cls', 'resCls', 'rutCls'].forEach(function(id){
+        var el = document.getElementById(id); if(!el) return;
+        var cur = sel || el.value; el.innerHTML = '';
+        keys.forEach(function(k){
+            var op = document.createElement('option'); op.value=k; op.innerText=k;
+            if(k===cur) op.selected=true; el.appendChild(op);
+        });
     });
+}
+function getClassSubjects(c){
+    if(!db.subjects) db.subjects = {};
+    if(!db.subjects[c] || db.subjects[c].length === 0){
+        db.subjects[c] = [{name:"কুরআন মাজীদ", full:100},{name:"বাংলা", full:100},{name:"গণিত", full:100}];
+    }
+    return db.subjects[c];
+}
+function addSubject(){
+    var c = document.getElementById('resCls').value;
+    var sName = prompt(c + " শ্রেণির নতুন বিষয়ের নাম লিখুন:");
+    if(!sName || !sName.trim()) return;
+    var sFull = Number(prompt("এই বিষয়ের পূর্ণমান কত? (যেমন: ১০০ বা ৫০)", "100")) || 100;
+    getClassSubjects(c).push({name: sName.trim(), full: sFull});
+    drawResultAll(); saveAll(true);
+}
+function delSubject(){
+    var c = document.getElementById('resCls').value;
+    var subs = getClassSubjects(c);
+    if(subs.length <= 1){ alert("অন্তত একটি বিষয় থাকতে হবে!"); return; }
+    var names = subs.map(function(s, i){ return (i+1) + ". " + s.name; }).join("\n");
+    var idx = Number(prompt("কোন বিষয়টি মুছতে চান? নম্বর লিখুন:\n" + names)) - 1;
+    if(idx >= 0 && idx < subs.length){
+        subs.splice(idx, 1); drawResultAll(); saveAll(true);
+    }
 }
 function stCalc(s, c){
     var f = db.fees[c] || {m:0, a:0, e:0};
-    var paid = 0, mAct = 0, eAct = 0, items = new Array();
-    (s.m || new Array()).forEach(function(v, j){
+    var paid = 0, mAct = 0, eAct = 0, items = [];
+    (s.m || []).forEach(function(v, j){
         var val = Number(v||0);
         if(val > 0){ paid += val; mAct++; items.push("• " + mNames[j] + " বেতন: ৳ " + val.toLocaleString('bn-BD')); }
     });
@@ -417,13 +650,12 @@ function drawSt(){
         var tdA = document.createElement('td');
         tdA.appendChild(mkBtn('🖨️', '#3b82f6', function(){ memo(s.n, c, s.r, s.p, res.tot, res.paid, res.due, res.items, true); }));
         tdA.appendChild(mkBtn('WA', '#22c55e', function(){ wa(s.n, c, s.r, s.p, res.tot, res.paid, res.due, res.items, true); }));
-        tdA.appendChild(mkBtn('SMS', '#f59e0b', function(){ sms(s.n, c, s.r, s.p, res.tot, res.paid, res.due, res.items, true); }));
         tdA.appendChild(mkBtn('🗑️', '#dc2626', function(){ delSt(c, s.r); }));
         r.appendChild(tdA); t.appendChild(r);
     });
     sum();
 }
-function addSt(){ var c = document.getElementById('cls').value; var r = db.st[c].length+1; db.st[c].push({r:r, n:r+" নং ছাত্র", f:"", p:"01700000000", m:z(12), e:z(4), d:0}); drawSt(); }
+function addSt(){ var c = document.getElementById('cls').value; var r = db.st[c].length+1; db.st[c].push({r:r, n:r+" নং ছাত্র", f:"", p:"01700000000", m:z(12), e:z(4), d:0, marks:{}}); drawSt(); }
 function delSt(c, roll){
     if(confirm("আপনি কি রোল " + roll + "-এর ছাত্রকে মুছে ফেলতে চান?")){
         db.st[c] = db.st[c].filter(function(item){ return item.r !== roll; });
@@ -431,10 +663,307 @@ function delSt(c, roll){
         drawSt(); saveAll(true);
     }
 }
+function getGradeInfo(pct){
+    if(pct >= 80) return {g: "A+", p: 5.00};
+    if(pct >= 70) return {g: "A", p: 4.00};
+    if(pct >= 60) return {g: "A-", p: 3.50};
+    if(pct >= 50) return {g: "B", p: 3.00};
+    if(pct >= 40) return {g: "C", p: 2.00};
+    if(pct >= 33) return {g: "D", p: 1.00};
+    return {g: "F", p: 0.00};
+}
+
+function calcClassResults(c, exKey){
+    var subs = getClassSubjects(c);
+    var students = db.st[c] || [];
+    var results = students.map(function(s){
+        if(!s.marks) s.marks = {};
+        if(!s.marks[exKey]) s.marks[exKey] = {};
+        var obt = 0, fullTot = 0, gpSum = 0, failed = false, entered = false;
+        subs.forEach(function(sub){
+            var m = Number(s.marks[exKey][sub.name] || 0);
+            if(s.marks[exKey][sub.name] !== undefined && s.marks[exKey][sub.name] !== "") entered = true;
+            var f = Number(sub.full || 100);
+            var pct = f > 0 ? (m / f) * 100 : 0;
+            var gi = getGradeInfo(pct);
+            if(gi.g === "F") failed = true;
+            obt += m; fullTot += f; gpSum += gi.p;
+        });
+        var gpa = (subs.length > 0 && !failed) ? (gpSum / subs.length).toFixed(2) : "0.00";
+        var avgPct = fullTot > 0 ? (obt / fullTot) * 100 : 0;
+        var finalGrade = failed ? "F" : getGradeInfo(avgPct).g;
+        return { student: s, obt: obt, fullTot: fullTot, gpa: gpa, grade: finalGrade, failed: failed, entered: entered, merit: "-" };
+    });
+
+    var ranked = results.filter(function(r){ return !r.failed && r.entered; }).sort(function(a, b){ return b.obt - a.obt; });
+    ranked.forEach(function(r, idx){ r.merit = (idx + 1) + "ম"; });
+    return results;
+}
+
+function resSubTab(mode, el){
+    document.querySelectorAll('.sub-tab').forEach(function(b){ b.classList.remove('active'); });
+    if(el) el.classList.add('active');
+    document.getElementById('resViewMaster').style.display = mode === 'master' ? 'block' : 'none';
+    document.getElementById('resViewTranscript').style.display = mode === 'transcript' ? 'block' : 'none';
+    document.getElementById('resViewCombo').style.display = mode === 'combo' ? 'block' : 'none';
+    drawResultAll();
+}
+
+function drawResultAll(){
+    var c = document.getElementById('resCls').value;
+    if(!c || !db.st[c]) return;
+    ['tsStudent', 'cbStudent'].forEach(function(id){
+        var sel = document.getElementById(id), cur = sel.value;
+        sel.innerHTML = '';
+        db.st[c].forEach(function(s){
+            var op = document.createElement('option'); op.value = s.r; op.innerText = "রোল " + s.r + " - " + s.n;
+            if(String(s.r) === String(cur)) op.selected = true;
+            sel.appendChild(op);
+        });
+    });
+    drawMasterTable();
+    drawTranscript();
+    drawComboCard();
+}
+function drawMasterTable(){
+    var c = document.getElementById('resCls').value;
+    var exKey = document.getElementById('resExam').value;
+    var exTitle = document.getElementById('resExam').options[document.getElementById('resExam').selectedIndex].text;
+    var q = (document.getElementById('resSearch').value || '').toLowerCase();
+
+    document.getElementById('mpTitle').innerText = db.name;
+    document.getElementById('mpAddr').innerText = db.addr;
+    document.getElementById('mpSub').innerText = c + " শ্রেণির ফলাফল পত্র — " + exTitle;
+
+    var subs = getClassSubjects(c);
+    var resList = calcClassResults(c, exKey);
+    var tbl = document.getElementById('tMaster'); tbl.innerHTML = '';
+
+    var hRow = document.createElement('tr');
+    ["রোল", "পরীক্ষার্থীর নাম"].forEach(function(t){ var th=document.createElement('th'); th.innerText=t; hRow.appendChild(th); });
+    subs.forEach(function(sub){
+        var th=document.createElement('th'); th.innerHTML = sub.name + "<br><small>(" + sub.full + ")</small>"; hRow.appendChild(th);
+    });
+    ["মোট", "GPA", "গ্রেড", "মেধাস্থান"].forEach(function(t){ var th=document.createElement('th'); th.innerText=t; hRow.appendChild(th); });
+    tbl.appendChild(hRow);
+
+    resList.forEach(function(item){
+        var s = item.student;
+        if(q && String(s.r).indexOf(q) === -1 && s.n.toLowerCase().indexOf(q) === -1) return;
+        var tr = document.createElement('tr');
+        tr.appendChild(mkCell(s.r, true));
+        var tdN = mkCell(s.n, false); tdN.style.textAlign = 'left'; tr.appendChild(tdN);
+        subs.forEach(function(sub){
+            var val = (s.marks[exKey][sub.name] !== undefined) ? s.marks[exKey][sub.name] : "";
+            tr.appendChild(mkInp('number', val, '', '', function(v){
+                s.marks[exKey][sub.name] = v === "" ? "" : Number(v);
+                drawResultAll();
+            }));
+        });
+        tr.appendChild(mkCell(item.obt + "/" + item.fullTot, true));
+        tr.appendChild(mkCell(item.gpa, true, '#0f766e'));
+        tr.appendChild(mkCell(item.grade, true, item.failed ? 'red' : 'green'));
+        tr.appendChild(mkCell(item.merit, true, '#1d4ed8'));
+        tbl.appendChild(tr);
+    });
+}
+function drawTranscript(){
+    var c = document.getElementById('resCls').value;
+    var exKey = document.getElementById('resExam').value;
+    var exTitle = document.getElementById('resExam').options[document.getElementById('resExam').selectedIndex].text;
+    var roll = Number(document.getElementById('tsStudent').value);
+    var resList = calcClassResults(c, exKey);
+    var item = resList.find(function(r){ return r.student.r === roll; });
+    var box = document.getElementById('tsPrintBox');
+    if(!item){ box.innerHTML = ''; return; }
+    var s = item.student, subs = getClassSubjects(c);
+
+    var rowsHtml = '';
+    subs.forEach(function(sub, idx){
+        var m = Number(s.marks[exKey][sub.name] || 0);
+        var f = Number(sub.full || 100);
+        var gi = getGradeInfo(f > 0 ? (m/f)*100 : 0);
+        var highM = Math.max.apply(null, resList.map(function(x){ return Number(x.student.marks[exKey][sub.name] || 0); }));
+        rowsHtml += '<tr><td>' + (idx+1) + '</td><td style="text-align:left; font-weight:bold;">' + sub.name + '</td><td>' + f + '</td><td><b>' + m + '</b></td><td>' + highM + '</td><td>' + gi.g + '</td><td>' + gi.p.toFixed(2) + '</td></tr>';
+    });
+
+    box.innerHTML =
+        '<div class="ts-sheet">' +
+            '<div style="text-align:center; border-bottom:2px solid #0f766e; padding-bottom:8px;">' +
+                '<h2 style="margin:0; color:#0f766e;">' + db.name + '</h2>' +
+                '<small>' + db.addr + '</small><br>' +
+                '<span style="background:#0f766e; color:white; padding:3px 16px; border-radius:4px; font-size:12px; font-weight:bold; display:inline-block; margin-top:5px;">একাডেমিক ট্রান্সক্রিপ্ট / মার্কশিট</span>' +
+                '<div style="font-weight:bold; color:#047857; margin-top:4px; font-size:13px;">' + exTitle + '</div>' +
+            '</div>' +
+            '<div class="ts-info">' +
+                '<div><b>শিক্ষার্থীর নাম:</b> ' + s.n + '</div><div><b>শ্রেণি:</b> ' + c + '</div>' +
+                '<div><b>পিতার নাম:</b> ' + (s.f || '........................') + '</div><div><b>রোল নং:</b> ' + s.r + '</div>' +
+                '<div><b>মোবাইল:</b> ' + (s.p || '-') + '</div><div><b>প্রকাশের তারিখ:</b> ' + new Date().toLocaleDateString('bn-BD') + '</div>' +
+            '</div>' +
+            '<table><thead><tr><th>ক্রম</th><th style="text-align:left;">বিষয়ের নাম</th><th>পূর্ণমান</th><th>প্রাপ্ত নম্বর</th><th>সর্বোচ্চ নম্বর</th><th>লেটার গ্রেড</th><th>গ্রেড পয়েন্ট</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+            '<div class="ts-summary">' +
+                '<div class="ts-sum-box"><small>মোট নম্বর</small><b>' + item.obt + ' / ' + item.fullTot + '</b></div>' +
+                '<div class="ts-sum-box"><small>জিপিএ (GPA)</small><b>' + item.gpa + '</b></div>' +
+                '<div class="ts-sum-box"><small>লেটার গ্রেড</small><b>' + item.grade + '</b></div>' +
+                '<div class="ts-sum-box"><small>ফলাফল</small><b style="color:' + (item.failed?'#dc2626':'#047857') + ';">' + (item.failed?'অনুত্তীর্ণ':'উত্তীর্ণ') + '</b></div>' +
+                '<div class="ts-sum-box"><small>মেধাস্থান</small><b>' + item.merit + '</b></div>' +
+            '</div>' +
+            '<div style="display:flex; justify-content:space-between; margin-top:45px; font-size:11.5px; font-weight:bold;">' +
+                '<span style="border-top:1px solid #333; padding-top:3px;">শ্রেণি শিক্ষক</span>' +
+                '<span style="border-top:1px solid #333; padding-top:3px;">অভিভাবক</span>' +
+                '<span style="border-top:1px solid #333; padding-top:3px;">মুহতামিম / অধ্যক্ষ</span>' +
+            '</div>' +
+            '<div class="dev-credit">Software Developed by: <b>Muhammad Jarirul Haque</b></div>' +
+        '</div>';
+}
+function drawComboCard(){
+    var c = document.getElementById('resCls').value;
+    var roll = Number(document.getElementById('cbStudent').value);
+    var s = (db.st[c] || []).find(function(x){ return x.r === roll; });
+    var box = document.getElementById('cbPrintBox');
+    if(!s){ box.innerHTML = ''; return; }
+
+    var mRows = '';
+    for(var i=0; i<6; i++){
+        var m1 = Number((s.m && s.m[i]) || 0), m2 = Number((s.m && s.m[i+6]) || 0);
+        mRows += '<tr><td><b>' + mNames[i] + '</b></td><td>' + (m1>0 ? '৳ '+m1 : '-') + '</td><td><b>' + mNames[i+6] + '</b></td><td>' + (m2>0 ? '৳ '+m2 : '-') + '</td></tr>';
+    }
+
+    var r1 = calcClassResults(c, 'ex1').find(function(x){ return x.student.r === roll; });
+    var r2 = calcClassResults(c, 'ex2').find(function(x){ return x.student.r === roll; });
+    var r3 = calcClassResults(c, 'ex3').find(function(x){ return x.student.r === roll; });
+    var subs = getClassSubjects(c);
+    var exRows = '';
+    subs.forEach(function(sub, idx){
+        var v1 = (s.marks && s.marks.ex1 && s.marks.ex1[sub.name] !== undefined) ? s.marks.ex1[sub.name] : '-';
+        var v2 = (s.marks && s.marks.ex2 && s.marks.ex2[sub.name] !== undefined) ? s.marks.ex2[sub.name] : '-';
+        var v3 = (s.marks && s.marks.ex3 && s.marks.ex3[sub.name] !== undefined) ? s.marks.ex3[sub.name] : '-';
+        exRows += '<tr><td>' + (idx+1) + '</td><td style="text-align:left;">' + sub.name + '</td><td>' + v1 + '</td><td>' + v2 + '</td><td>' + v3 + '</td></tr>';
+    });
+
+    box.innerHTML =
+        '<div class="combo-wrap">' +
+            '<div class="combo-top">' +
+                '<div class="combo-box">' +
+                    '<div style="background:#047857; color:white; text-align:center; padding:4px; border-radius:4px; font-weight:bold; font-size:12px; margin-bottom:6px;">মাসিক প্রদেয় বেতন বিবরণী</div>' +
+                    '<table><thead><tr><th>মাস</th><th>টাকা</th><th>মাস</th><th>টাকা</th></tr></thead><tbody>' + mRows + '</tbody></table>' +
+                    '<div style="font-size:10.5px; color:#334155; margin-top:6px; line-height:1.4;">• প্রতি মাসের ১০ তারিখের মধ্যে চলতি মাসের বেতন পরিশোধ করতে হবে।<br>• বেতন দেওয়ার সময় এই কার্ডটি অবশ্যই সাথে আনতে হবে।</div>' +
+                '</div>' +
+                '<div class="combo-box" style="display:flex; flex-direction:column; justify-content:space-between;">' +
+                    '<div style="text-align:center;">' +
+                        '<div style="font-size:26px;">🕌</div><h3 style="margin:2px 0; color:#047857;">' + db.name + '</h3><small>' + db.addr + '</small><br>' +
+                        '<div style="background:#047857; color:white; padding:4px 10px; border-radius:5px; font-weight:bold; font-size:13px; margin:8px 0;">বেতন ও ফলাফল কার্ড</div>' +
+                    '</div>' +
+                    '<div style="font-size:12px; line-height:1.8; background:white; padding:8px; border-radius:5px; border:1px solid #cbd5e1;">' +
+                        '<div><b>শিক্ষার্থীর নাম:</b> ' + s.n + '</div><div><b>পিতার নাম:</b> ' + (s.f || '........................') + '</div>' +
+                        '<div><b>শ্রেণি:</b> ' + c + ' &nbsp;|&nbsp; <b>রোল:</b> ' + s.r + '</div><div><b>মোবাইল:</b> ' + (s.p || '-') + '</div>' +
+                    '</div>' +
+                '</div>' +
+            '</div>' +
+            '<div>' +
+                '<div style="background:#047857; color:white; text-align:center; padding:4px; border-radius:4px; font-weight:bold; font-size:13px; margin-bottom:6px;">বার্ষিক ফলাফল বিবরণী</div>' +
+                '<table><thead><tr><th>নং</th><th style="text-align:left;">বিষয়ের নাম</th><th>১ম সাময়িক</th><th>২য় সাময়িক</th><th>বার্ষিক পরীক্ষা</th></tr></thead><tbody>' + exRows + '</tbody></table>' +
+                '<table style="margin-top:8px; background:#f0fdf4;">' +
+                    '<tr><th>পরীক্ষা</th><th>মোট প্রাপ্ত নম্বর</th><th>জিপিএ (GPA)</th><th>গ্রেড</th><th>মেধাস্থান</th></tr>' +
+                    '<tr><td><b>১ম সাময়িক</b></td><td>' + r1.obt + '</td><td>' + r1.gpa + '</td><td>' + r1.grade + '</td><td>' + r1.merit + '</td></tr>' +
+                    '<tr><td><b>২য় সাময়িক</b></td><td>' + r2.obt + '</td><td>' + r2.gpa + '</td><td>' + r2.grade + '</td><td>' + r2.merit + '</td></tr>' +
+                    '<tr><td><b>বার্ষিক পরীক্ষা</b></td><td>' + r3.obt + '</td><td>' + r3.gpa + '</td><td>' + r3.grade + '</td><td>' + r3.merit + '</td></tr>' +
+                '</table>' +
+            '</div>' +
+            '<div style="display:flex; justify-content:space-between; margin-top:32px; font-size:11px; font-weight:bold;">' +
+                '<span style="border-top:1px solid #333; padding-top:3px;">শ্রেণি শিক্ষক</span><span style="border-top:1px solid #333; padding-top:3px;">অভিভাবক</span><span style="border-top:1px solid #333; padding-top:3px;">মুহতামিম / অধ্যক্ষ</span>' +
+            '</div>' +
+            '<div class="dev-credit">Software Developed by: <b>Muhammad Jarirul Haque</b></div>' +
+        '</div>';
+}
+function addRoutineRow(){
+    var c = document.getElementById('rutCls').value;
+    var dt = document.getElementById('rtDate').value;
+    var day = document.getElementById('rtDay').value.trim();
+    var sub = document.getElementById('rtSub').value.trim();
+    var tm = document.getElementById('rtTime').value.trim();
+    if(!sub){ alert("বিষয়ের নাম লিখুন!"); return; }
+    if(!db.routines) db.routines = {};
+    if(!db.routines[c]) db.routines[c] = [];
+    db.routines[c].push({date: dt, day: day, sub: sub, time: tm || "সকাল ১০:০০ - ১:০০"});
+    document.getElementById('rtSub').value = '';
+    drawRoutine(); saveAll(true);
+}
+
+function drawRoutine(){
+    var c = document.getElementById('rutCls').value;
+    var exTitle = document.getElementById('rutExamName').value;
+    document.getElementById('rpRutName').innerText = db.name;
+    document.getElementById('rpRutAddr').innerText = db.addr;
+    document.getElementById('rpRutSub').innerText = c + " শ্রেণি — " + exTitle;
+
+    var list = (db.routines && db.routines[c]) ? db.routines[c] : [];
+    var tbl = document.getElementById('tRoutine');
+    tbl.innerHTML = '<tr><th>তারিখ</th><th>বার</th><th>বিষয়</th><th>পরীক্ষার সময়</th><th class="noprint">মুছুন</th></tr>';
+    if(list.length === 0){
+        tbl.innerHTML += '<tr><td colspan="5">এই শ্রেণির কোনো রুটিন এখনো যোগ করা হয়নি</td></tr>';
+        return;
+    }
+    list.forEach(function(item, idx){
+        var tr = document.createElement('tr');
+        tr.appendChild(mkCell(item.date || '-'));
+        tr.appendChild(mkCell(item.day || '-'));
+        tr.appendChild(mkCell(item.sub, true));
+        tr.appendChild(mkCell(item.time));
+        var td = document.createElement('td'); td.className = 'noprint';
+        td.appendChild(mkBtn('X', '#dc2626', function(){ db.routines[c].splice(idx, 1); drawRoutine(); saveAll(true); }));
+        tr.appendChild(td); tbl.appendChild(tr);
+    });
+}
+
+function addNotice(){
+    var dt = document.getElementById('ntDate').value || new Date().toLocaleDateString('bn-BD');
+    var title = document.getElementById('ntTitle').value.trim();
+    var body = document.getElementById('ntBody').value.trim();
+    if(!title || !body){ alert("নোটিশের শিরোনাম এবং বিস্তারিত লিখুন!"); return; }
+    if(!db.notices) db.notices = [];
+    db.notices.unshift({date: dt, title: title, body: body});
+    document.getElementById('ntTitle').value = '';
+    document.getElementById('ntBody').value = '';
+    drawNotices(); saveAll(true);
+}
+
+function drawNotices(){
+    var box = document.getElementById('noticeList'); box.innerHTML = '';
+    var list = db.notices || [];
+    if(list.length === 0){ box.innerHTML = '<p style="text-align:center; color:#64748b;">কোনো নোটিশ প্রকাশিত হয়নি</p>'; return; }
+    list.forEach(function(nt, idx){
+        var div = document.createElement('div');
+        div.style.cssText = 'border:1.5px solid #cbd5e1; border-left:5px solid #d97706; padding:10px; border-radius:6px; margin-bottom:10px; background:#f8fafc;';
+        div.innerHTML =
+            '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+                '<b style="color:#0f766e; font-size:14px;">📌 ' + nt.title + '</b>' +
+                '<small style="color:#64748b;">' + nt.date + '</small>' +
+            '</div>' +
+            '<p style="margin:6px 0; font-size:12.5px; white-space:pre-line; color:#334155;">' + nt.body + '</p>';
+        var btnBar = document.createElement('div');
+        btnBar.appendChild(mkBtn('🖨️ প্রিন্ট / PDF', '#3b82f6', function(){ openNoticeModal(nt); }));
+        btnBar.appendChild(mkBtn('📲 WhatsApp শেয়ার', '#22c55e', function(){
+            var msg = "*" + db.name + "*\n📢 *" + nt.title + "* (" + nt.date + ")\n\n" + nt.body;
+            window.open("https://" + ["wa", "me"].join(".") + "/?text=" + encodeURIComponent(msg));
+        }));
+        btnBar.appendChild(mkBtn('🗑️ ডিলিট', '#dc2626', function(){ if(confirm("নোটিশটি মুছে ফেলবেন?")){ db.notices.splice(idx, 1); drawNotices(); saveAll(true); } }));
+        div.appendChild(btnBar); box.appendChild(div);
+    });
+}
+
+function openNoticeModal(nt){
+    document.getElementById('ntPName').innerText = db.name;
+    document.getElementById('ntPAddr').innerText = db.addr;
+    document.getElementById('ntPDate').innerText = nt.date;
+    document.getElementById('ntPTitle').innerText = nt.title;
+    document.getElementById('ntPBody').innerText = nt.body;
+    document.getElementById('noticeModal').style.display = 'flex';
+}
 function tcCalc(x){
     if(!x.m) x.m = z(12);
     if(!x.ex || x.ex.length < 5) x.ex = [x.ex?x.ex[0]:0, x.ex?x.ex[1]:0, x.ex?x.ex[2]:0, 0, 0];
-    var paid = 0, act = 0, exSum = 0, items = new Array();
+    var paid = 0, act = 0, exSum = 0, items = [];
     x.m.forEach(function(v, j){
         var val = Number(v||0);
         if(val > 0){ paid += val; act++; items.push("• " + mNames[j] + " বেতন: ৳ " + val.toLocaleString('bn-BD')); }
@@ -473,12 +1002,7 @@ function drawTc(){
     sum();
 }
 function addTc(){ db.tc.push({n:"নতুন শিক্ষক", r:"শিক্ষক", p:"01800000000", b:8000, m:z(12), ex:z(5)}); drawTc(); }
-function delTc(idx){
-    var name = db.tc[idx].n;
-    if(confirm("আপনি কি শিক্ষক '" + name + "'-এর তথ্য মুছে ফেলতে চান?")){
-        db.tc.splice(idx, 1); drawTc(); saveAll(true);
-    }
-}
+function delTc(idx){ if(confirm("মুছে ফেলবেন?")){ db.tc.splice(idx, 1); drawTc(); saveAll(true); } }
 function drawTx(){
     var t = document.getElementById('t3'); t.innerHTML='<tr><th>তারিখ</th><th>ধরন</th><th>বিবরণ</th><th>টাকা</th><th>মুছুন</th></tr>';
     db.tx.forEach(function(x, i){
@@ -536,198 +1060,75 @@ function memo(n, c, r, p, tot, paid, due, items, isSt){
     document.getElementById('memoModal').style.display = 'flex';
 }
 function openAdmit() {
-    var sel = document.getElementById('admitCls');
-    var cur = document.getElementById('cls').value;
-    sel.innerHTML = '';
-    Object.keys(db.st).forEach(function(k) {
-        var op = document.createElement('option');
-        op.value = k; op.innerText = k;
-        if (k === cur) op.selected = true;
-        sel.appendChild(op);
-    });
-    document.getElementById('admitModal').style.display = 'flex';
-    drawAdmit();
+    var sel = document.getElementById('admitCls'), cur = document.getElementById('cls').value; sel.innerHTML = '';
+    Object.keys(db.st).forEach(function(k) { var op = document.createElement('option'); op.value = k; op.innerText = k; if (k === cur) op.selected = true; sel.appendChild(op); });
+    document.getElementById('admitModal').style.display = 'flex'; drawAdmit();
 }
-
-function setExName() {
-    document.getElementById('exTitle').value = document.getElementById('exSelect').value;
-    drawAdmit();
-}
-
+function setExName() { document.getElementById('exTitle').value = document.getElementById('exSelect').value; drawAdmit(); }
 function drawAdmit() {
-    var c = document.getElementById('admitCls').value;
-    var ex = document.getElementById('exTitle').value;
-    var box = document.getElementById('admitArea');
-    box.innerHTML = '';
+    var c = document.getElementById('admitCls').value, ex = document.getElementById('exTitle').value, box = document.getElementById('admitArea'); box.innerHTML = '';
     if (!c || !db.st[c]) return;
-
     var students = db.st[c];
     for (var i = 0; i < students.length; i += 6) {
-        var page = document.createElement('div');
-        page.className = 'admit-page';
-        var chunk = students.slice(i, i + 6);
-
-        chunk.forEach(function(s) {
-            var card = document.createElement('div');
-            card.className = 'admit-card';
+        var page = document.createElement('div'); page.className = 'admit-page';
+        students.slice(i, i + 6).forEach(function(s) {
+            var card = document.createElement('div'); card.className = 'admit-card';
             card.innerHTML =
-                '<div class="admit-head">' +
-                    '<b style="color:#0f766e; font-size:13.5px; display:block;">' + db.name + '</b>' +
-                    '<small style="font-size:10px; color:#475569; display:block;">' + db.addr + '</small>' +
-                    '<span style="background:#0f766e; color:white; padding:1px 12px; border-radius:3px; font-size:11px; font-weight:bold; display:inline-block; margin-top:3px;">প্রবেশপত্র</span>' +
-                    '<div style="font-weight:bold; color:#0f766e; font-size:11.5px; margin-top:2px;">' + ex + '</div>' +
-                '</div>' +
-                '<div style="line-height:1.65; flex-grow:1; display:flex; flex-direction:column; justify-content:center;">' +
-                    '<div class="admit-row"><b>শিক্ষার্থীর নাম:</b> ' + s.n + '</div>' +
-                    '<div class="admit-row"><b>পিতার নাম:</b> ' + (s.f || '........................................') + '</div>' +
-                    '<div style="display:flex; justify-content:space-between; margin-top:2px;">' +
-                        '<span><b>শ্রেণি:</b> ' + c + '</span>' +
-                        '<span><b>রোল নং:</b> ' + s.r + '</span>' +
-                    '</div>' +
-                '</div>' +
-                '<div style="display:flex; justify-content:space-between; margin-top:28px; padding:0 4px; font-size:10.5px; font-weight:bold; color:#1e293b;">' +
-                    '<span style="border-top:1px solid #333; padding-top:3px; min-width:85px; text-align:center;">নাযিমে তা\'লীমাত</span>' +
-                    '<span style="border-top:1px solid #333; padding-top:3px; min-width:75px; text-align:center;">মুহতামিম</span>' +
-                '</div>';
+                '<div class="admit-head"><b style="color:#0f766e; font-size:13.5px; display:block;">' + db.name + '</b><small style="font-size:10px; color:#475569; display:block;">' + db.addr + '</small><span style="background:#0f766e; color:white; padding:1px 12px; border-radius:3px; font-size:11px; font-weight:bold; display:inline-block; margin-top:3px;">প্রবেশপত্র</span><div style="font-weight:bold; color:#0f766e; font-size:11.5px; margin-top:2px;">' + ex + '</div></div>' +
+                '<div style="line-height:1.65; flex-grow:1; display:flex; flex-direction:column; justify-content:center;"><div class="admit-row"><b>শিক্ষার্থীর নাম:</b> ' + s.n + '</div><div class="admit-row"><b>পিতার নাম:</b> ' + (s.f || '........................................') + '</div><div style="display:flex; justify-content:space-between; margin-top:2px;"><span><b>শ্রেণি:</b> ' + c + '</span><span><b>রোল নং:</b> ' + s.r + '</span></div></div>' +
+                '<div style="display:flex; justify-content:space-between; margin-top:28px; padding:0 4px; font-size:10.5px; font-weight:bold; color:#1e293b;"><span style="border-top:1px solid #333; padding-top:3px; min-width:85px; text-align:center;">নাযিমে তা\'লীমাত</span><span style="border-top:1px solid #333; padding-top:3px; min-width:75px; text-align:center;">মুহতামিম</span></div>';
             page.appendChild(card);
         });
         box.appendChild(page);
     }
 }
 function openReport() {
-    document.getElementById('rpName').innerText = db.name;
-    document.getElementById('rpAddr').innerText = db.addr;
-    document.getElementById('rpDate').innerText = new Date().toLocaleDateString('bn-BD');
-
+    document.getElementById('rpName').innerText = db.name; document.getElementById('rpAddr').innerText = db.addr; document.getElementById('rpDate').innerText = new Date().toLocaleDateString('bn-BD');
     var sPaid = 0, tPaid = 0, txIn = 0, txOut = 0;
     Object.keys(db.st).forEach(function(c){ db.st[c].forEach(function(s){ sPaid += stCalc(s, c).paid; }); });
     db.tc.forEach(function(x){ tPaid += tcCalc(x).paid; });
     db.tx.forEach(function(x){ if(x.t==='in') txIn += Number(x.a); else txOut += Number(x.a); });
-
-    var totalIn = sPaid + txIn;
-    var totalOut = tPaid + txOut;
-    var netBal = totalIn - totalOut;
-    var statusLabel = netBal >= 0 ? "অবশিষ্ট" : "ঘাটতি";
-    var statusColor = netBal >= 0 ? "#047857" : "#dc2626";
-    var statusBg = netBal >= 0 ? "#f0fdf4" : "#fef2f2";
-    var displayBal = Math.abs(netBal).toLocaleString('bn-BD');
-
+    var totalIn = sPaid + txIn, totalOut = tPaid + txOut, netBal = totalIn - totalOut;
+    var statusLabel = netBal >= 0 ? "অবশিষ্ট" : "ঘাটতি", statusColor = netBal >= 0 ? "#047857" : "#dc2626", statusBg = netBal >= 0 ? "#f0fdf4" : "#fef2f2";
     document.getElementById('rpSummary').innerHTML =
-        '<table>' +
-            '<tr><th>খাতের বিবরণ</th><th>টাকার পরিমাণ</th></tr>' +
-            '<tr><td style="text-align:left;">ছাত্রছাত্রীদের মোট জমা বেতন ও ফি</td><td>৳ ' + sPaid.toLocaleString('bn-BD') + '</td></tr>' +
-            '<tr><td style="text-align:left;">অন্যান্য আয় / দান</td><td>৳ ' + txIn.toLocaleString('bn-BD') + '</td></tr>' +
-            '<tr style="background:#f0fdf4; font-weight:bold;"><td style="text-align:left;">সর্বমোট আয়</td><td style="color:green;">৳ ' + totalIn.toLocaleString('bn-BD') + '</td></tr>' +
-            '<tr><td style="text-align:left;">শিক্ষকদের মোট বেতন ও বোনাস প্রদান</td><td>৳ ' + tPaid.toLocaleString('bn-BD') + '</td></tr>' +
-            '<tr><td style="text-align:left;">অন্যান্য খরচ / ব্যয়</td><td>৳ ' + txOut.toLocaleString('bn-BD') + '</td></tr>' +
-            '<tr style="background:#fef2f2; font-weight:bold;"><td style="text-align:left;">সর্বমোট ব্যয়</td><td style="color:red;">৳ ' + totalOut.toLocaleString('bn-BD') + '</td></tr>' +
-            '<tr style="background:' + statusBg + '; font-weight:bold; font-size:14px;"><td style="text-align:left;">' + statusLabel + '</td><td style="color:' + statusColor + ';">৳ ' + displayBal + '</td></tr>' +
-        '</table>';
-
-    var tbl = document.getElementById('rpTable');
-    tbl.innerHTML = '<tr><th>তারিখ</th><th>ধরন</th><th>বিবরণ</th><th>টাকা</th></tr>';
-    if (db.tx.length === 0) {
-        tbl.innerHTML += '<tr><td colspan="4">কোনো অতিরিক্ত আয়-ব্যয় এন্ট্রি নেই</td></tr>';
-    } else {
-        db.tx.forEach(function(x) {
-            tbl.innerHTML += '<tr><td>' + x.d + '</td><td>' + (x.t==='in'?'আয়':'ব্যয়') + '</td><td style="text-align:left;">' + x.desc + '</td><td>৳ ' + Number(x.a).toLocaleString('bn-BD') + '</td></tr>';
-        });
-    }
+        '<table><tr><th>খাতের বিবরণ</th><th>টাকার পরিমাণ</th></tr><tr><td style="text-align:left;">ছাত্রছাত্রীদের মোট জমা বেতন ও ফি</td><td>৳ ' + sPaid.toLocaleString('bn-BD') + '</td></tr><tr><td style="text-align:left;">অন্যান্য আয় / দান</td><td>৳ ' + txIn.toLocaleString('bn-BD') + '</td></tr><tr style="background:#f0fdf4; font-weight:bold;"><td style="text-align:left;">সর্বমোট আয়</td><td style="color:green;">৳ ' + totalIn.toLocaleString('bn-BD') + '</td></tr><tr><td style="text-align:left;">শিক্ষকদের মোট বেতন ও বোনাস প্রদান</td><td>৳ ' + tPaid.toLocaleString('bn-BD') + '</td></tr><tr><td style="text-align:left;">অন্যান্য খরচ / ব্যয়</td><td>৳ ' + txOut.toLocaleString('bn-BD') + '</td></tr><tr style="background:#fef2f2; font-weight:bold;"><td style="text-align:left;">সর্বমোট ব্যয়</td><td style="color:red;">৳ ' + totalOut.toLocaleString('bn-BD') + '</td></tr><tr style="background:' + statusBg + '; font-weight:bold; font-size:14px;"><td style="text-align:left;">' + statusLabel + '</td><td style="color:' + statusColor + ';">৳ ' + Math.abs(netBal).toLocaleString('bn-BD') + '</td></tr></table>';
+    var tbl = document.getElementById('rpTable'); tbl.innerHTML = '<tr><th>তারিখ</th><th>ধরন</th><th>বিবরণ</th><th>টাকা</th></tr>';
+    if (db.tx.length === 0) tbl.innerHTML += '<tr><td colspan="4">কোনো অতিরিক্ত আয়-ব্যয় এন্ট্রি নেই</td></tr>';
+    else db.tx.forEach(function(x) { tbl.innerHTML += '<tr><td>' + x.d + '</td><td>' + (x.t==='in'?'আয়':'ব্যয়') + '</td><td style="text-align:left;">' + x.desc + '</td><td>৳ ' + Number(x.a).toLocaleString('bn-BD') + '</td></tr>'; });
     document.getElementById('reportModal').style.display = 'flex';
 }
 function printOnly(modalId) {
-    document.querySelectorAll('.modal').forEach(function(m) { m.classList.remove('printing-now'); });
-    document.getElementById(modalId).classList.add('printing-now');
-    window.print();
+    document.querySelectorAll('.modal, .print-box').forEach(function(m) { m.classList.remove('printing-now'); });
+    document.getElementById(modalId).classList.add('printing-now'); window.print();
 }
-
+function printSection(boxId) {
+    document.querySelectorAll('.modal, .print-box').forEach(function(m) { m.classList.remove('printing-now'); });
+    var el = document.getElementById(boxId); el.classList.add('print-box', 'printing-now'); window.print();
+}
 function sharePDF(elementId, fileName) {
-    if (typeof html2pdf === 'undefined') {
-        alert("PDF টুল লোড হচ্ছে, ২ সেকেন্ড পর আবার চেষ্টা করুন।");
-        return;
-    }
-    var el = document.getElementById(elementId);
-    var btns = el.querySelectorAll('.noprint');
+    if (typeof html2pdf === 'undefined') { alert("PDF টুল লোড হচ্ছে, ২ সেকেন্ড পর আবার চেষ্টা করুন।"); return; }
+    var el = document.getElementById(elementId), btns = el.querySelectorAll('.noprint');
     btns.forEach(function(b) { b.style.display = 'none'; });
-
-    if (elementId === 'admitArea') {
-        var pages = el.querySelectorAll('.admit-page');
-        if (pages.length === 0) return;
-        var worker = html2pdf().set({
-            margin: 0,
-            image: { type: 'jpeg', quality: 0.98 },
-            html2canvas: { scale: 2, useCORS: true, windowWidth: 750, width: 720 },
-            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        });
-
-        var pChain = worker.from(pages[0]).toPdf();
-        for (var i = 1; i < pages.length; i++) {
-            (function(pageEl) {
-                pChain = pChain.get('pdf').then(function(pdf) {
-                    pdf.addPage();
-                }).from(pageEl).toContainer().toCanvas().toPdf();
-            })(pages[i]);
-        }
-
-        pChain.outputPdf('blob').then(function(pdfBlob) {
-            finishShare(pdfBlob, fileName, btns);
-        });
-        return;
-    }
-    var oldW = el.style.width;
-    var oldMax = el.style.maxWidth;
-    el.style.width = '700px';
-    el.style.maxWidth = '700px';
-    el.style.boxSizing = 'border-box';
-
-    var opt = {
-        margin: 8,
-        filename: fileName + '.pdf',
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, scrollY: 0, windowWidth: 750 },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    };
-
-    html2pdf().set(opt).from(el).outputPdf('blob').then(function(pdfBlob) {
-        el.style.width = oldW;
-        el.style.maxWidth = oldMax;
-        finishShare(pdfBlob, fileName, btns);
+    var oldW = el.style.width, oldMax = el.style.maxWidth;
+    el.style.width = '720px'; el.style.maxWidth = '720px';
+    html2pdf().set({ margin: 8, filename: fileName + '.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true, scrollY: 0, windowWidth: 760 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(el).outputPdf('blob').then(function(pdfBlob) {
+        el.style.width = oldW; el.style.maxWidth = oldMax;
+        btns.forEach(function(b) { b.style.display = ''; });
+        var file = new File([pdfBlob], fileName + '.pdf', { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: db.name }).catch(function() {});
+        else { var a = document.createElement('a'); a.href = URL.createObjectURL(pdfBlob); a.download = fileName + '.pdf'; a.click(); alert("✅ PDF ডাউনলোড হয়েছে!"); }
     });
-}
-
-function finishShare(pdfBlob, fileName, btns) {
-    btns.forEach(function(b) { b.style.display = ''; });
-    var file = new File([pdfBlob], fileName + '.pdf', { type: 'application/pdf' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], title: db.name, text: db.name + ' - ' + fileName }).catch(function() {});
-    } else {
-        var url = URL.createObjectURL(pdfBlob);
-        var a = document.createElement('a');
-        a.href = url; a.download = fileName + '.pdf'; a.click();
-        alert("✅ A4 সাইজের PDF তৈরি হয়ে ডাউনলোড হয়েছে!");
-    }
 }
 function wa(n, c, r, p, tot, paid, due, items, isSt){
     var cleanP = p.replace(/[^0-9]/g,''); if(cleanP.length===11) cleanP='88'+cleanP;
     var msg = db.name + "\n" + (isSt ? "বেতন রসিদ" : "বেতন স্লিপ") + "\nনাম: " + n + " (" + c + ")\nজমা: ৳" + paid + "\nবকেয়া: ৳" + due;
     window.open("https://" + ["wa", "me"].join(".") + "/" + cleanP + "?text=" + encodeURIComponent(msg));
 }
-function sms(n, c, r, p, tot, paid, due, items, isSt){
-    var msg = db.name + ": " + n + " (" + c + "), জমা: ৳" + paid + ", বকেয়া: ৳" + due;
-    window.open("sms:" + p + "?body=" + encodeURIComponent(msg));
-}
-function backup(){
-    var a = document.createElement('a'); a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
-    a.download = "madrasa_backup.json"; a.click();
-}
-function restore(e){
-    var f = e.target.files[0]; if(!f) return;
-    var r = new FileReader(); r.onload = function(ev){ db = JSON.parse(ev.target.result); saveAll(true); start(); };
-    r.readAsText(f);
-}
+function backup(){ var a = document.createElement('a'); a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db)); a.download = "madrasa_backup.json"; a.click(); }
+function restore(e){ var f = e.target.files[0]; if(!f) return; var r = new FileReader(); r.onload = function(ev){ db = JSON.parse(ev.target.result); saveAll(true); start(); }; r.readAsText(f); }
 function start(){
     document.getElementById('mName').innerText = db.name; document.getElementById('mAddr').innerText = db.addr;
-    drawCls(); drawSt(); drawTc(); drawTx();
+    syncAllClassDropdowns(); drawSt(); drawTc(); drawTx(); drawResultAll(); drawRoutine(); drawNotices();
 }
 </script>
 </body>
