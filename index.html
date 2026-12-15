@@ -1853,7 +1853,7 @@ function sharePDF(elementId, fileName) {
     var oldW = el.style.width, oldMax = el.style.maxWidth;
     el.style.width = '680px'; el.style.maxWidth = '680px'; el.style.boxSizing = 'border-box';
     html2pdf().set({
-        margin:,
+        margin: 7,
         filename: fileName + '.pdf',
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true, scrollY: 0, scrollX: 0, windowWidth: 720 },
