@@ -1347,13 +1347,17 @@ function drawTranscript(){
         rowsHtml += '<tr><td>' + (idx+1) + '</td><td style="text-align:left; font-weight:bold;">' + sub.name + '</td><td>' + f + '</td><td><b>' + m + '</b></td><td>' + highM + '</td><td>' + gi.g + '</td><td>' + gi.p.toFixed(2) + '</td></tr>';
     });
 
+        var tsKey = 'ts_' + c + '_' + exKey;
+    var tsHead1 = (db.customHeads && db.customHeads[tsKey] !== undefined) ? db.customHeads[tsKey] : (exTitle + yr);
+    var tsHead2 = (db.customHeads && db.customHeads[tsKey + '_b'] !== undefined) ? db.customHeads[tsKey + '_b'] : 'একাডেমিক ট্রান্সক্রিপ্ট / মার্কশিট';
+
     box.innerHTML =
         '<div class="ts-sheet">' +
             '<div style="text-align:center; border-bottom:2px solid #0f766e; padding-bottom:8px;">' +
                 '<h2 style="margin:0; color:#0f766e;">' + rootDB.name + '</h2>' +
                 '<small>' + rootDB.addr + '</small><br>' +
-                '<div contenteditable="true" style="font-weight:bold; color:#047857; margin-top:4px; font-size:13px;">' + exTitle + yr + '</div>' +
-                '<span contenteditable="true" style="background:#0f766e; color:white; padding:3px 16px; border-radius:4px; font-size:12px; font-weight:bold; display:inline-block; margin-top:4px;">একাডেমিক ট্রান্সক্রিপ্ট / মার্কশিট</span>' +
+                '<div contenteditable="true" onblur="saveCustomHead(\'' + tsKey + '\', this.innerHTML)" style="font-weight:bold; color:#047857; margin-top:4px; font-size:13px;">' + tsHead1 + '</div>' +
+                '<span contenteditable="true" onblur="saveCustomHead(\'' + tsKey + '_b\', this.innerHTML)" style="background:#0f766e; color:white; padding:2px 14px; border-radius:4px; font-size:12px; font-weight:bold; display:inline-block; margin-top:4px;">' + tsHead2 + '</span>' +
             '</div>' +
             '<div class="ts-info">' +
                 '<div><b>শিক্ষার্থীর নাম:</b> ' + s.n + '</div><div><b>শ্রেণি:</b> ' + c + dept + '</div>' +
@@ -1408,11 +1412,14 @@ function drawComboCard(){
         return '<tr><td><b>' + ex.name + '</b></td><td>' + (r?r.obt:0) + '</td><td>' + (r?r.gpa:'0.00') + '</td><td>' + (r?r.grade:'-') + '</td><td>' + (r?r.merit:'-') + '</td></tr>';
     }).join('');
 
+        var cbKey = 'cb_' + c;
+    var cbHead1 = (db.customHeads && db.customHeads[cbKey] !== undefined) ? db.customHeads[cbKey] : ('বার্ষিক ফলাফল বিবরণী (' + (db.yearName || '') + ')');
+
     box.innerHTML =
         '<div class="combo-wrap">' +
-            '<div class="combo-top">' +
-                '<div class="combo-box">' +
-                    '<div style="background:#047857; color:white; text-align:center; padding:4px; border-radius:4px; font-weight:bold; font-size:12px; margin-bottom:6px;">মাসিক প্রদেয় বেতন বিবরণী</div>' +
+            '<div class="combo-box">' +
+                '<div contenteditable="true" onblur="saveCustomHead(\'' + cbKey + '\', this.innerHTML)" style="background:#047857; color:white; text-align:center; padding:4px; border-radius:4px; font-weight:bold; font-size:12px; margin-bottom:6px;">' + cbHead1 + '</div>' +
+font-weight:bold; font-size:12px; margin-bottom:6px;">মাসিক প্রদেয় বেতন বিবরণী</div>' +
                     '<table><thead><tr><th>মাস</th><th>টাকা</th><th>মাস</th><th>টাকা</th></tr></thead><tbody>' + mRows + '</tbody></table>' +
                     '<div style="font-size:10.5px; color:#334155; margin-top:6px; line-height:1.4;">• প্রতি মাসের ১০ তারিখের মধ্যে চলতি মাসের বেতন পরিশোধ করতে হবে।<br>• বেতন দেওয়ার সময় এই কার্ডটি অবশ্যই সাথে আনতে হবে।</div>' +
                 '</div>' +
@@ -1894,8 +1901,7 @@ function start(){
     renderSessionDropdown(); renderMainTabs(); syncAllClassDropdowns(); syncAllExamDropdowns();
     drawSt(); drawTc(); drawEmp(); drawTx(); drawResultAll(); drawRoutine(); drawNotices();
 }
-</script>
-    <style>
+</script><style>
   [contenteditable="true"]:focus {
     background-color: #ffffff !important;
     color: #d90429 !important;
@@ -1906,61 +1912,5 @@ function start(){
     display: inline-block;
   }
 </style>
-
-<script>
-  function maintainCustomTexts() {
-    if (typeof db === 'undefined') return;
-    if (!db.customLabels) db.customLabels = {};
-    
-    // সব ধরনের শিরোনাম, টেবিল হেডার, লেবেল, প্যারাগ্রাফ ও কার্ডের লেখা ধরবে
-    const targets = document.querySelectorAll('th, td, label, h1, h2, h3, h4, h5, p, span, div');
-    
-    targets.forEach((el) => {
-      if (
-        !['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'SCRIPT', 'STYLE'].includes(el.tagName) &&
-        !el.querySelector('input, select, textarea, button, table, div')
-      ) {
-        // প্রথমবার মূল লেখাটি সংরক্ষণ করবে
-        if (el.dataset.origText === undefined) {
-          const initialText = el.innerText.trim();
-          if (initialText === '') return;
-          el.dataset.origText = initialText;
-        }
-        
-        // নিরাপদ ইউনিক কী তৈরি
-        const safeKey = 'lbl_' + btoa(unescape(encodeURIComponent(el.dataset.origText))).replace(/[/+=]/g, '_');
-        
-        // সেভ করা লেখা থাকলে সেটি বসিয়ে দেবে
-        if (db.customLabels[safeKey] !== undefined && document.activeElement !== el) {
-          const targetHtml = (db.customLabels[safeKey] === '__EMPTY__') ? '' : db.customLabels[safeKey];
-          if (el.innerHTML !== targetHtml) {
-            el.innerHTML = targetHtml;
-          }
-        }
-
-        if (!el.hasAttribute('contenteditable')) {
-          el.setAttribute('contenteditable', 'true');
-          el.style.cursor = 'pointer';
-          
-          el.onblur = function() {
-            const newHtml = this.innerHTML.trim();
-            // ফাঁকা করলে '__EMPTY__' হিসেবে সেভ হবে, যাতে Firebase মুছে না ফেলে
-            db.customLabels[safeKey] = (newHtml === '') ? '__EMPTY__' : newHtml;
-            
-            if (typeof rootDB !== 'undefined' && rootDB.sessions) {
-              rootDB.sessions[rootDB.activeSession] = db;
-            }
-            if (typeof saveAll === 'function') {
-              saveAll(true);
-            }
-          };
-        }
-      }
-    });
-  }
-
-  // প্রতি ০.৪ সেকেন্ড পরপর চেক করবে যেন রেন্ডার হওয়া লেখাগুলোও স্থায়ী থাকে
-  setInterval(maintainCustomTexts, 400);
-</script>
 </body>
 </html>
