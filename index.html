@@ -1895,7 +1895,18 @@ function start(){
     drawSt(); drawTc(); drawEmp(); drawTx(); drawResultAll(); drawRoutine(); drawNotices();
 }
 </script>
-    <script>
+    <style>
+  /* এডিট করার সময় লেখাটি লাল এবং ব্যাকগ্রাউন্ড সাদা দেখাবে */
+  [contenteditable="true"]:focus {
+    background-color: #ffffff !important;
+    color: #d90429 !important;
+    outline: 2px solid #d90429 !important;
+    border-radius: 4px;
+    padding: 2px 4px;
+  }
+</style>
+
+<script>
   function setupEditableTexts() {
     if (!rootDB.customTexts) rootDB.customTexts = {};
     const targets = document.querySelectorAll('th, label, h1, h2, h3, h4, .card-title');
@@ -1929,6 +1940,6 @@ function start(){
     origStart();
     setTimeout(setupEditableTexts, 300);
   };
-    </script>
+</script>
 </body>
 </html>
