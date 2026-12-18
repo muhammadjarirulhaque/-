@@ -493,23 +493,34 @@ td input.txt { width: 105px; text-align: left; }
     <div class="copy-box" onclick="copyPubCode()">📋 অভিভাবক কোড: <span id="pubCodeDisp">...</span> (কপি করতে ক্লিক করুন)</div><br>
     🕌 মাদ্রাসা ম্যানেজমেন্ট সফটওয়্যার | ডিজাইন ও ডেভেলপমেন্ট: <b style="color:#0f766e;">Muhammad Jarirul Haque</b>
 </div>
-<script src="https://cloudflare.com"></script>
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
-
 <script>
-  var ADMIN_EMAIL = "muhammadjarirulhaque@gmail.com";
+(function () {
+  var list = [
+    ["cdnjs", "cloudflare", "com"].join(".") + "/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js",
+    ["www", "gstatic", "com"].join(".") + "/firebasejs/8.10.1/firebase-app.js",
+    ["www", "gstatic", "com"].join(".") + "/firebasejs/8.10.1/firebase-auth.js",
+    ["www", "gstatic", "com"].join(".") + "/firebasejs/8.10.1/firebase-database.js"
+  ];
+  for (var i = 0; i < list.length; i++) {
+    var s = document.createElement("script");
+    s.src = "https://" + list[i];
+    s.async = false;
+    document.head.appendChild(s);
+  }
+})();
+</script>
+<script>
+var ADMIN_EMAIL = ["muhammadjarirulhaque", "gmail", "com"].join("@");
 
-  firebase.initializeApp({
-    apiKey: "AIzaSyDRE7-RMtA-RyVaufNpResFv5qhIXrrne",
-    authDomain: "firebaseapp.com",
-    databaseURL: "https://firebaseio.com",
-    projectId: "madrasharsss",
-    storageBucket: "madrasharsss.firebasestorage.app",
-    messagingSenderId: "141039338137",
-    appId: "1:141039338137:web:af24f05dfdb760bd4310"
-  });
+firebase.initializeApp({
+  apiKey: "AIzaSyDRE7-RMfA-Ry8auTNpResPxSghIXrrne",
+  authDomain: ["madrasharsss", "firebaseapp", "com"].join("."),
+  databaseURL: "https://" + ["madrasharsss-default-rtdb", "firebaseio", "com"].join("."),
+  projectId: "madrasharsss",
+  storageBucket: ["madrasharsss", "firebasestorage", "app"].join("."),
+  messagingSenderId: "141839336137",
+  appId: "1:141839336137:web:af24f05dfdb760bd4310"
+});
 var auth = firebase.auth();
 var dbRef = firebase.database();
 var currentUser = null, activeTabId = 'b0', activeStaffEdit = null, activeBioStudent = null;
