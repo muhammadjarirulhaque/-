@@ -1912,27 +1912,29 @@ function start(){
     if (typeof db === 'undefined') return;
     if (!db.customLabels) db.customLabels = {};
     
+    // সব ধরনের শিরোনাম, টেবিল হেডার, লেবেল, প্যারাগ্রাফ ও কার্ডের লেখা ধরবে
     const targets = document.querySelectorAll('th, td, label, h1, h2, h3, h4, h5, p, span, div');
     
     targets.forEach((el) => {
-      // ইনপুট, বাটন বা স্ক্রিপ্ট বাদে অন্য সব টেক্সট এলিমেন্ট ধরবে
       if (
         !['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'SCRIPT', 'STYLE'].includes(el.tagName) &&
         !el.querySelector('input, select, textarea, button, table, div')
       ) {
-        // প্রথমবার মূল লেখাটি মনে রাখবে (যাতে পরে মুছে ফেললেও চিনতে পারে)
+        // প্রথমবার মূল লেখাটি সংরক্ষণ করবে
         if (el.dataset.origText === undefined) {
           const initialText = el.innerText.trim();
-          if (initialText === '') return; // শুরু থেকেই খালি বক্স বাদ দেবে
+          if (initialText === '') return;
           el.dataset.origText = initialText;
         }
         
-        const safeKey = btoa(unescape(encodeURIComponent(el.dataset.origText))).replace(/[/+=]/g, '_');
+        // নিরাপদ ইউনিক কী তৈরি
+        const safeKey = 'lbl_' + btoa(unescape(encodeURIComponent(el.dataset.origText))).replace(/[/+=]/g, '_');
         
-        // যদি db.customLabels-এ এই লেখার কোনো রেকর্ড থাকে (এমনকি ফাঁকা "" হলেও)
-        if (Object.prototype.hasOwnProperty.call(db.customLabels, safeKey) && document.activeElement !== el) {
-          if (el.innerHTML !== db.customLabels[safeKey]) {
-            el.innerHTML = db.customLabels[safeKey];
+        // সেভ করা লেখা থাকলে সেটি বসিয়ে দেবে
+        if (db.customLabels[safeKey] !== undefined && document.activeElement !== el) {
+          const targetHtml = (db.customLabels[safeKey] === '__EMPTY__') ? '' : db.customLabels[safeKey];
+          if (el.innerHTML !== targetHtml) {
+            el.innerHTML = targetHtml;
           }
         }
 
@@ -1942,8 +1944,8 @@ function start(){
           
           el.onblur = function() {
             const newHtml = this.innerHTML.trim();
-            // আপনি লেখা পরিবর্তন করলে বা পুরোপুরি মুছে ফেললেও সেভ হবে
-            db.customLabels[safeKey] = newHtml;
+            // ফাঁকা করলে '__EMPTY__' হিসেবে সেভ হবে, যাতে Firebase মুছে না ফেলে
+            db.customLabels[safeKey] = (newHtml === '') ? '__EMPTY__' : newHtml;
             
             if (typeof rootDB !== 'undefined' && rootDB.sessions) {
               rootDB.sessions[rootDB.activeSession] = db;
@@ -1957,7 +1959,8 @@ function start(){
     });
   }
 
-  setInterval(maintainCustomTexts, 500);
+  // প্রতি ০.৪ সেকেন্ড পরপর চেক করবে যেন রেন্ডার হওয়া লেখাগুলোও স্থায়ী থাকে
+  setInterval(maintainCustomTexts, 400);
 </script>
 </body>
 </html>
