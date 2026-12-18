@@ -1902,47 +1902,38 @@ function start(){
     outline: 2px solid #d90429 !important;
     border-radius: 4px;
     padding: 2px 4px;
+    min-width: 30px;
+    display: inline-block;
   }
 </style>
 
 <script>
-  // স্থানীয়ভাবে ও ক্লাউডে সেভ রাখার জন্য আলাদা স্টোরেজ
-  let savedCustomLabels = JSON.parse(localStorage.getItem('madrasa_custom_labels') || '{}');
-
-  // ১. Firebase থেকে সরাসরি সেভ করা লেখাগুলো লোড করা
-  function syncCustomLabelsFromCloud() {
-    if (typeof firebase !== 'undefined' && firebase.database) {
-      firebase.database().ref('madrasa_custom_labels').on('value', (snap) => {
-        const data = snap.val();
-        if (data) {
-          savedCustomLabels = data;
-          localStorage.setItem('madrasa_custom_labels', JSON.stringify(data));
-        }
-      });
-    }
-  }
-  setTimeout(syncCustomLabelsFromCloud, 1500);
-
-  // ২. লেখা এডিটযোগ্য করা ও পরিবর্তিত লেখা স্থায়ীভাবে বসিয়ে রাখা
   function maintainCustomTexts() {
+    if (typeof db === 'undefined') return;
+    if (!db.customLabels) db.customLabels = {};
+    
     const targets = document.querySelectorAll('th, td, label, h1, h2, h3, h4, h5, p, span, div');
     
     targets.forEach((el) => {
+      // ইনপুট, বাটন বা স্ক্রিপ্ট বাদে অন্য সব টেক্সট এলিমেন্ট ধরবে
       if (
-        el.children.length === 0 && 
-        el.innerText.trim() !== '' && 
-        !['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'SCRIPT', 'STYLE'].includes(el.tagName)
+        !['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'SCRIPT', 'STYLE'].includes(el.tagName) &&
+        !el.querySelector('input, select, textarea, button, table, div')
       ) {
-        if (!el.dataset.origText) {
-          el.dataset.origText = el.innerText.trim();
+        // প্রথমবার মূল লেখাটি মনে রাখবে (যাতে পরে মুছে ফেললেও চিনতে পারে)
+        if (el.dataset.origText === undefined) {
+          const initialText = el.innerText.trim();
+          if (initialText === '') return; // শুরু থেকেই খালি বক্স বাদ দেবে
+          el.dataset.origText = initialText;
         }
         
-        // Firebase-এ নিরাপদ কী (Key) তৈরির জন্য এনকোড করা
         const safeKey = btoa(unescape(encodeURIComponent(el.dataset.origText))).replace(/[/+=]/g, '_');
         
-        // সেভ করা লেখা থাকলে এবং ইউজার এখন টাইপ না করলে সেটি বসিয়ে দেবে
-        if (savedCustomLabels[safeKey] && document.activeElement !== el && el.innerText.trim() !== savedCustomLabels[safeKey]) {
-          el.innerText = savedCustomLabels[safeKey];
+        // যদি db.customLabels-এ এই লেখার কোনো রেকর্ড থাকে (এমনকি ফাঁকা "" হলেও)
+        if (Object.prototype.hasOwnProperty.call(db.customLabels, safeKey) && document.activeElement !== el) {
+          if (el.innerHTML !== db.customLabels[safeKey]) {
+            el.innerHTML = db.customLabels[safeKey];
+          }
         }
 
         if (!el.hasAttribute('contenteditable')) {
@@ -1950,14 +1941,15 @@ function start(){
           el.style.cursor = 'pointer';
           
           el.onblur = function() {
-            const newVal = this.innerText.trim();
-            if (newVal && newVal !== el.dataset.origText) {
-              savedCustomLabels[safeKey] = newVal;
-              // ব্রাউজার এবং Firebase উভয় জায়গায় সরাসরি সেভ হবে
-              localStorage.setItem('madrasa_custom_labels', JSON.stringify(savedCustomLabels));
-              if (typeof firebase !== 'undefined' && firebase.database) {
-                firebase.database().ref('madrasa_custom_labels/' + safeKey).set(newVal);
-              }
+            const newHtml = this.innerHTML.trim();
+            // আপনি লেখা পরিবর্তন করলে বা পুরোপুরি মুছে ফেললেও সেভ হবে
+            db.customLabels[safeKey] = newHtml;
+            
+            if (typeof rootDB !== 'undefined' && rootDB.sessions) {
+              rootDB.sessions[rootDB.activeSession] = db;
+            }
+            if (typeof saveAll === 'function') {
+              saveAll(true);
             }
           };
         }
