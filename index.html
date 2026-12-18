@@ -1906,9 +1906,25 @@ function start(){
 </style>
 
 <script>
-  function applyAndSetupEditableTexts() {
-    if (!rootDB.textMap) rootDB.textMap = {};
-    
+  // স্থানীয়ভাবে ও ক্লাউডে সেভ রাখার জন্য আলাদা স্টোরেজ
+  let savedCustomLabels = JSON.parse(localStorage.getItem('madrasa_custom_labels') || '{}');
+
+  // ১. Firebase থেকে সরাসরি সেভ করা লেখাগুলো লোড করা
+  function syncCustomLabelsFromCloud() {
+    if (typeof firebase !== 'undefined' && firebase.database) {
+      firebase.database().ref('madrasa_custom_labels').on('value', (snap) => {
+        const data = snap.val();
+        if (data) {
+          savedCustomLabels = data;
+          localStorage.setItem('madrasa_custom_labels', JSON.stringify(data));
+        }
+      });
+    }
+  }
+  setTimeout(syncCustomLabelsFromCloud, 1500);
+
+  // ২. লেখা এডিটযোগ্য করা ও পরিবর্তিত লেখা স্থায়ীভাবে বসিয়ে রাখা
+  function maintainCustomTexts() {
     const targets = document.querySelectorAll('th, td, label, h1, h2, h3, h4, h5, p, span, div');
     
     targets.forEach((el) => {
@@ -1917,16 +1933,16 @@ function start(){
         el.innerText.trim() !== '' && 
         !['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'SCRIPT', 'STYLE'].includes(el.tagName)
       ) {
-        // মূল লেখাটি সংরক্ষণ করে রাখবে
         if (!el.dataset.origText) {
           el.dataset.origText = el.innerText.trim();
         }
         
-        const orig = el.dataset.origText;
+        // Firebase-এ নিরাপদ কী (Key) তৈরির জন্য এনকোড করা
+        const safeKey = btoa(unescape(encodeURIComponent(el.dataset.origText))).replace(/[/+=]/g, '_');
         
-        // যদি এই লেখার কোনো পরিবর্তিত রূপ সেভ করা থাকে, তবে সেটি বসিয়ে দেবে (যদি ইউজার এখন টাইপ না করে থাকেন)
-        if (rootDB.textMap[orig] && document.activeElement !== el && el.innerText.trim() !== rootDB.textMap[orig]) {
-          el.innerText = rootDB.textMap[orig];
+        // সেভ করা লেখা থাকলে এবং ইউজার এখন টাইপ না করলে সেটি বসিয়ে দেবে
+        if (savedCustomLabels[safeKey] && document.activeElement !== el && el.innerText.trim() !== savedCustomLabels[safeKey]) {
+          el.innerText = savedCustomLabels[safeKey];
         }
 
         if (!el.hasAttribute('contenteditable')) {
@@ -1935,9 +1951,13 @@ function start(){
           
           el.onblur = function() {
             const newVal = this.innerText.trim();
-            if (newVal && newVal !== orig) {
-              rootDB.textMap[orig] = newVal;
-              if (typeof saveAll === 'function') saveAll(true);
+            if (newVal && newVal !== el.dataset.origText) {
+              savedCustomLabels[safeKey] = newVal;
+              // ব্রাউজার এবং Firebase উভয় জায়গায় সরাসরি সেভ হবে
+              localStorage.setItem('madrasa_custom_labels', JSON.stringify(savedCustomLabels));
+              if (typeof firebase !== 'undefined' && firebase.database) {
+                firebase.database().ref('madrasa_custom_labels/' + safeKey).set(newVal);
+              }
             }
           };
         }
@@ -1945,8 +1965,7 @@ function start(){
     });
   }
 
-  // প্রতি ০.৫ সেকেন্ড পরপর চেক করবে যেন ডাইনামিক লেখাগুলোও স্থায়ী থাকে
-  setInterval(applyAndSetupEditableTexts, 500);
+  setInterval(maintainCustomTexts, 500);
 </script>
 </body>
 </html>
