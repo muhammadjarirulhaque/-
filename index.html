@@ -493,27 +493,23 @@ td input.txt { width: 105px; text-align: left; }
     <div class="copy-box" onclick="copyPubCode()">📋 অভিভাবক কোড: <span id="pubCodeDisp">...</span> (কপি করতে ক্লিক করুন)</div><br>
     🕌 মাদ্রাসা ম্যানেজমেন্ট সফটওয়্যার | ডিজাইন ও ডেভেলপমেন্ট: <b style="color:#0f766e;">Muhammad Jarirul Haque</b>
 </div>
-<script>
-var pdfCdn = ["cdnjs", "cloudflare", "com"].join(".");
-document.write('<scr' + 'ipt src="https://' + pdfCdn + '/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></scr' + 'ipt>');
-var cdnHost = ["www", "gstatic", "com"].join(".");
-var cdnPath = "/firebasejs/8.10.1/";
-["firebase-app.js", "firebase-auth.js", "firebase-database.js"].forEach(function(file) {
-    document.write('<scr' + 'ipt src="https://' + cdnHost + cdnPath + file + '"></scr' + 'ipt>');
-});
-</script>
-<script>
-var authHost = ["madrasharsss", "firebaseapp", "com"].join(".");
-var dbHost = ["madrasharsss-default-rtdb", "firebaseio", "com"].join(".");
-var storeHost = ["madrasharsss", "firebasestorage", "app"].join(".");
-var ADMIN_EMAIL = ["muhammadjarirulhaque", "gmail.com"].join("@");
+<script src="https://cloudflare.com"></script>
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
 
-firebase.initializeApp({
-  apiKey: "AIzaSyDRZ7-RwEA-RyYauUVupREsPxSqWtIXrno",
-  authDomain: authHost, databaseURL: "https://" + dbHost, projectId: "madrasharsss",
-  storageBucket: storeHost, messagingSenderId: "141839336137", appId: "1:141839336137:web:6f24f05dfd8e7b00d64318"
-});
+<script>
+  var ADMIN_EMAIL = "muhammadjarirulhaque@gmail.com";
 
+  firebase.initializeApp({
+    apiKey: "AIzaSyDRE7-RMtA-RyVaufNpResFv5qhIXrrne",
+    authDomain: "firebaseapp.com",
+    databaseURL: "https://firebaseio.com",
+    projectId: "madrasharsss",
+    storageBucket: "madrasharsss.firebasestorage.app",
+    messagingSenderId: "141039338137",
+    appId: "1:141039338137:web:af24f05dfdb760bd4310"
+  });
 var auth = firebase.auth();
 var dbRef = firebase.database();
 var currentUser = null, activeTabId = 'b0', activeStaffEdit = null, activeBioStudent = null;
