@@ -1412,30 +1412,30 @@ function drawComboCard(){
         return '<tr><td><b>' + ex.name + '</b></td><td>' + (r?r.obt:0) + '</td><td>' + (r?r.gpa:'0.00') + '</td><td>' + (r?r.grade:'-') + '</td><td>' + (r?r.merit:'-') + '</td></tr>';
     }).join('');
 
-        var cbKey = 'cb_' + c;
-    var cbHead1 = (db.customHeads && db.customHeads[cbKey] !== undefined) ? db.customHeads[cbKey] : ('বার্ষিক ফলাফল বিবরণী (' + (db.yearName || '') + ')');
+            var cbKey = 'cb_' + c;
+    var cbHead1 = (db.customHeads && db.customHeads[cbKey] !== undefined) ? db.customHeads[cbKey] : 'মাসিক প্রদেয় বেতন বিবরণী';
+    var cbHead2 = (db.customHeads && db.customHeads[cbKey + '_b'] !== undefined) ? db.customHeads[cbKey + '_b'] : ('বার্ষিক ফলাফল বিবরণী (' + (db.yearName || '') + ')');
 
     box.innerHTML =
         '<div class="combo-wrap">' +
             '<div class="combo-box">' +
                 '<div contenteditable="true" onblur="saveCustomHead(\'' + cbKey + '\', this.innerHTML)" style="background:#047857; color:white; text-align:center; padding:4px; border-radius:4px; font-weight:bold; font-size:12px; margin-bottom:6px;">' + cbHead1 + '</div>' +
-font-weight:bold; font-size:12px; margin-bottom:6px;">মাসিক প্রদেয় বেতন বিবরণী</div>' +
-                    '<table><thead><tr><th>মাস</th><th>টাকা</th><th>মাস</th><th>টাকা</th></tr></thead><tbody>' + mRows + '</tbody></table>' +
-                    '<div style="font-size:10.5px; color:#334155; margin-top:6px; line-height:1.4;">• প্রতি মাসের ১০ তারিখের মধ্যে চলতি মাসের বেতন পরিশোধ করতে হবে।<br>• বেতন দেওয়ার সময় এই কার্ডটি অবশ্যই সাথে আনতে হবে।</div>' +
+                '<table><thead><tr><th>মাস</th><th>টাকা</th><th>মাস</th><th>টাকা</th></tr></thead><tbody>' + mRows + '</tbody></table>' +
+                '<div style="font-size:10.5px; color:#334155; margin-top:6px; line-height:1.4;">** প্রতি মাসের ১০ তারিখের মধ্যে চলতি মাসের বেতন পরিশোধ করতে হবে। বেতন দেওয়ার সময় এই কার্ডটি অবশ্যই সাথে আনতে হবে।</div>' +
+            '</div>' +
+            '<div class="combo-box" style="display:flex; flex-direction:column; justify-content:space-between;">' +
+                '<div style="text-align:center;">' +
+                    '<div style="font-size:26px;">🕌</div><h3 style="margin:2px 0; color:#047857;">' + rootDB.name + '</h3><small>' + rootDB.addr + '</small><br>' +
+                    '<div style="background:#047857; color:white; padding:4px 10px; border-radius:5px; font-weight:bold; font-size:13px; margin:6px 0;">বেতন ও ফলাফল কার্ড</div>' +
                 '</div>' +
-                '<div class="combo-box" style="display:flex; flex-direction:column; justify-content:space-between;">' +
-                    '<div style="text-align:center;">' +
-                        '<div style="font-size:26px;">🕌</div><h3 style="margin:2px 0; color:#047857;">' + rootDB.name + '</h3><small>' + rootDB.addr + '</small><br>' +
-                        '<div style="background:#047857; color:white; padding:4px 10px; border-radius:5px; font-weight:bold; font-size:13px; margin:8px 0;">বেতন ও ফলাফল কার্ড</div>' +
-                    '</div>' +
-                    '<div style="font-size:12px; line-height:1.8; background:white; padding:8px; border-radius:5px; border:1px solid #cbd5e1;">' +
-                        '<div><b>শিক্ষার্থীর নাম:</b> ' + s.n + '</div><div><b>পিতার নাম:</b> ' + (s.f || '........................') + '</div>' +
-                        '<div><b>শ্রেণি:</b> ' + c + dept + '</div><div><b>রোল নং:</b> ' + s.r + ' &nbsp;|&nbsp; <b>মোবাইল:</b> ' + (s.p || '-') + '</div>' +
-                    '</div>' +
+                '<div style="font-size:12px; line-height:1.8; background:white; padding:8px; border-radius:5px; border:1px solid #cbd5e1;">' +
+                    '<div><b>শিক্ষার্থীর নাম:</b> ' + s.n + '</div><div><b>পিতার নাম:</b> ' + (s.f || '-') + '</div>' +
+                    '<div><b>শ্রেণি:</b> ' + c + dept + '</div><div><b>রোল নং:</b> ' + s.r + ' &nbsp;|&nbsp; <b>তারিখ:</b> ' + (s.d || '-') + '</div>' +
                 '</div>' +
             '</div>' +
-            '<div>' +
-                '<div contenteditable="true" style="background:#047857; color:white; text-align:center; padding:4px; border-radius:4px; font-weight:bold; font-size:13px; margin-bottom:6px;">বার্ষিক ফলাফল বিবরণী ' + (db.yearName ? '(' + db.yearName + ')' : '') + '</div>' +
+            '<div class="combo-box">' +
+                '<div contenteditable="true" onblur="saveCustomHead(\'' + cbKey + '_b\', this.innerHTML)" style="background:#047857; color:white; text-align:center; padding:4px; border-radius:4px; font-weight:bold; font-size:12px; margin-bottom:6px;">' + cbHead2 + '</div>' +
+border-radius:4px; font-weight:bold; font-size:13px; margin-bottom:6px;">বার্ষিক ফলাফল বিবরণী ' + (db.yearName ? '(' + db.yearName + ')' : '') + '</div>' +
                 '<table><thead><tr><th>নং</th><th style="text-align:left;">বিষয়ের নাম</th>' + exHeadHtml + '</tr></thead><tbody>' + exRows + '</tbody></table>' +
                 '<table style="margin-top:8px; background:#f0fdf4;"><tr><th>পরীক্ষা</th><th>মোট প্রাপ্ত নম্বর</th><th>জিপিএ (GPA)</th><th>গ্রেড</th><th>মেধাস্থান</th></tr>' + sumRows + '</table>' +
             '</div>' +
