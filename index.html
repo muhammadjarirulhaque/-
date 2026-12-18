@@ -1895,5 +1895,40 @@ function start(){
     drawSt(); drawTc(); drawEmp(); drawTx(); drawResultAll(); drawRoutine(); drawNotices();
 }
 </script>
+    <script>
+  function setupEditableTexts() {
+    if (!rootDB.customTexts) rootDB.customTexts = {};
+    const targets = document.querySelectorAll('th, label, h1, h2, h3, h4, .card-title');
+    
+    targets.forEach((el, idx) => {
+      if (el.children.length === 0 && el.innerText.trim() !== '') {
+        const key = 'txt_' + idx;
+        el.setAttribute('contenteditable', 'true');
+        el.style.cursor = 'pointer';
+        
+        // আগে সেভ করা লেখা থাকলে সেটি দেখাবে
+        if (rootDB.customTexts[key]) {
+          el.innerText = rootDB.customTexts[key];
+        }
+        
+        // লেখা পরিবর্তন করে বাইরে ক্লিক করলে সেভ হবে
+        el.onblur = function() {
+          const val = this.innerText.trim();
+          if (rootDB.customTexts[key] !== val) {
+            rootDB.customTexts[key] = val;
+            if (typeof saveAll === 'function') saveAll(true);
+          }
+        };
+      }
+    });
+  }
+
+  // পেজ এবং টেবিল লোড হওয়ার পর ফাংশনটি চালু হবে
+  const origStart = start;
+  start = function() {
+    origStart();
+    setTimeout(setupEditableTexts, 300);
+  };
+    </script>
 </body>
 </html>
