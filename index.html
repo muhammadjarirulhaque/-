@@ -1946,6 +1946,88 @@ function start() {
   renderSessionDropdown(); renderMainTabs(); syncAllClassDropdowns(); syncAllExamDropdowns();
   drawSt(); drawTc(); drawEmp(); drawTx(); drawResultAll(); drawRoutine(); drawNotices();
 }
+ function applyTermFixes(rootNode) {
+  var walker = document.createTreeWalker(rootNode || document.body, NodeFilter.SHOW_TEXT, null, false);
+  var node;
+  while ((node = walker.nextNode())) {
+    var pTag = node.parentNode ? node.parentNode.tagName : '';
+    if (pTag === 'SCRIPT' || pTag === 'STYLE' || pTag === 'TEXTAREA') continue;
+    var t = node.nodeValue;
+    if (!t) continue;
+    if (t.indexOf('সাময়িক ফি') !== -1 || t.indexOf('১ম সাম') !== -1 || t.indexOf('২য় সাম') !== -1 || t.indexOf('৩য় সাম') !== -1) {
+      node.nodeValue = t
+        .replace(/সাময়িক ফি/g, 'পরীক্ষা ফি')
+        .replace(/১ম সাময়িক/g, '১ম পরীক্ষা')
+        .replace(/২য় সাময়িক/g, '২য় পরীক্ষা')
+        .replace(/৩য় সাময়িক/g, '৩য় পরীক্ষা')
+        .replace(/১ম সাম/g, '১ম পরীক্ষা')
+        .replace(/২য় সাম/g, '২য় পরীক্ষা')
+        .replace(/৩য় সাম/g, '৩য় পরীক্ষা');
+    }
+  }
+}
+
+function getEditKey(el) {
+  if (el.id) return 'id_' + el.id;
+  var parts = new Array();
+  var cur = el;
+  while (cur && cur !== document.body && parts.length < 6) {
+    var idx = 0;
+    var sib = cur.previousElementSibling;
+    while (sib) { idx++; sib = sib.previousElementSibling; }
+    parts.unshift(cur.tagName + '_' + idx);
+    cur = cur.parentElement;
+  }
+  return 'p_' + parts.join('_');
+}
+
+function makeAllTextsEditable() {
+  if (!rootDB.customTexts) rootDB.customTexts = {};
+  var tags = 'h1,h2,h3,h4,p,small,label,b,span,th,button,a';
+  var nodes = document.querySelectorAll(tags);
+  nodes.forEach(function(el) {
+    if (el.closest('#lock')) return;
+    if (el.querySelector('input,select,textarea,button,table,div')) return;
+    var txt = (el.innerText || '').trim();
+    if (!txt) return;
+    var key = getEditKey(el);
+    if (rootDB.customTexts[key] !== undefined) {
+      el.innerText = rootDB.customTexts[key];
+    }
+    el.setAttribute('contenteditable', 'true');
+    el.setAttribute('spellcheck', 'false');
+    if (!el.dataset.autoSaveBound) {
+      el.dataset.autoSaveBound = '1';
+      el.addEventListener('blur', function() {
+        var val = (el.innerText || '').trim();
+        if (!rootDB.customTexts) rootDB.customTexts = {};
+        if (rootDB.customTexts[key] !== val) {
+          rootDB.customTexts[key] = val;
+          saveAll(true);
+        }
+      });
+    }
+  });
+}
+
+var _origStart = start;
+start = function() {
+  _origStart();
+  applyTermFixes(document.body);
+  makeAllTextsEditable();
+};
+
+document.addEventListener('blur', function(ev) {
+  var t = ev.target;
+  if (t && t.getAttribute && t.getAttribute('contenteditable') === 'true') {
+    setTimeout(function() { saveAll(true); }, 150);
+  }
+}, true);
+
+setTimeout(function() {
+  applyTermFixes(document.body);
+  makeAllTextsEditable();
+}, 600);
 </script>
 </body>
 </html>
