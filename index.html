@@ -495,28 +495,32 @@
 </div>
 <script>
 (function () {
-  var h1 = ["cdnjs", "cloudflare", "com"].join(".");
-  var h2 = ["www", "gstatic", "com"].join(".");
-  var urls = [
+  var h1 = new Array("cdnjs", "cloudflare", "com").join(".");
+  var h2 = new Array("www", "gstatic", "com").join(".");
+  var urls = new Array(
     h1 + "/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js",
     h2 + "/firebasejs/8.10.1/firebase-app.js",
     h2 + "/firebasejs/8.10.1/firebase-auth.js",
     h2 + "/firebasejs/8.10.1/firebase-database.js"
-  ];
+  );
   for (var i = 0; i < urls.length; i++) {
-    document.write("<scr" + "ipt src=\"https://" + urls[i] + "\"></scr" + "ipt>");
+    document.write("<scr" + "ipt src=\"https://" + urls.at(i) + "\"></scr" + "ipt>");
   }
 })();
 </script>
 <script>
-var ADMIN_EMAIL = ["muhammadjarirulhaque", "gmail", "com"].join("@");
+window.onerror = function(msg, src, line) {
+  alert("এরর: " + msg + " (লাইন: " + line + ")");
+};
+
+var ADMIN_EMAIL = new Array("muhammadjarirulhaque", "gmail", "com").join("@");
 
 firebase.initializeApp({
   apiKey: "AIzaSyDRE7-RMfA-Ry8auTNpResPxSghIXrrne",
-  authDomain: ["madrasharsss", "firebaseapp", "com"].join("."),
-  databaseURL: "https://" + ["madrasharsss-default-rtdb", "firebaseio", "com"].join("."),
+  authDomain: new Array("madrasharsss", "firebaseapp", "com").join("."),
+  databaseURL: "https://" + new Array("madrasharsss-default-rtdb", "firebaseio", "com").join("."),
   projectId: "madrasharsss",
-  storageBucket: ["madrasharsss", "firebasestorage", "app"].join("."),
+  storageBucket: new Array("madrasharsss", "firebasestorage", "app").join("."),
   messagingSenderId: "141839336137",
   appId: "1:141839336137:web:af24f05dfdb760bd4310"
 });
@@ -524,12 +528,13 @@ firebase.initializeApp({
 var auth = firebase.auth();
 var dbRef = firebase.database();
 var currentUser = null, activeTabId = 'b0', activeStaffEdit = null, activeBioStudent = null;
-var mNames = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
-var defaultTabs = [
+var mNames = new Array("জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর");
+var defaultTabs = new Array(
   {id: 'b0', label: 'হোম'}, {id: 'b1', label: 'শিক্ষার্থী'}, {id: 'b4', label: 'ফলাফল ও মার্কশিট'},
   {id: 'b5', label: 'পরীক্ষার রুটিন'}, {id: 'b6', label: 'নোটিশ বোর্ড'}, {id: 'b2', label: 'শিক্ষক'},
   {id: 'b7', label: 'কর্মচারী'}, {id: 'b3', label: 'আয়-ব্যয়'}
-];
+);
+
 function z(n) { var a = new Array(); for (var i = 0; i < n; i++) a.push(0); return a; }
 function m100() {
   var a = new Array();
@@ -542,12 +547,23 @@ function createSessionBlock(yearName, openingBal) {
     yearName: yearName || "১৪৪৭-৪৮ হিজরী / ২০২৬ ঈসায়ী",
     openingBal: Number(openingBal || 0),
     depts: {}, customHeads: {},
-    exams: [
+    exams: new Array(
       {id: 'ex1', name: '১ম সাময়িক পরীক্ষা'},
       {id: 'ex2', name: '২য় সাময়িক পরীক্ষা'},
       {id: 'ex3', name: 'বার্ষিক পরীক্ষা'}
-    ],
+    ),
     fees: { 'প্রথম শ্রেণি': {m: 250, a: 500, e: 200}, 'নূরানী ১ম': {m: 500, a: 1000, e: 200} },
+    subjects: {
+      'প্রথম শ্রেণি': new Array({name: 'কুরআন মাজীদ', full: 100}, {name: 'বাংলা', full: 100}, {name: 'গণিত', full: 100}, {name: 'ইংরেজি', full: 100}),
+      'নূরানী ১ম': new Array({name: 'কায়দা ও আমপারা', full: 100}, {name: 'বাংলা', full: 100}, {name: 'গণিত', full: 100})
+    },
+    routines: {}, notices: new Array(),
+    st: { 'প্রথম শ্রেণি': m100(), 'নূরানী ১ম': m100() },
+    tc: new Array({n: 'মাওলানা আব্দুর রহমান', r: 'মুহতামিম', p: '01800000000', b: 10000, m: z(12), ex: z(5), bio: {}}),
+    emp: new Array({n: 'মোঃ আবুল কাশেম', r: 'খাদেম', p: '01900000000', b: 5000, m: z(12), ex: z(2), bio: {}}),
+    tx: new Array()
+  };
+}
     subjects: {
       'প্রথম শ্রেণি': [{name: 'কুরআন মাজীদ', full: 100}, {name: 'বাংলা', full: 100}, {name: 'গণিত', full: 100}, {name: 'ইংরেজি', full: 100}],
       'নূরানী ১ম': [{name: 'কায়দা ও আমপারা', full: 100}, {name: 'বাংলা', full: 100}, {name: 'গণিত', full: 100}]
