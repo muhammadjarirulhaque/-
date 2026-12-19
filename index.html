@@ -509,10 +509,6 @@
 })();
 </script>
 <script>
-window.onerror = function(msg, src, line) {
-  alert("এরর: " + msg + " (লাইন: " + line + ")");
-};
-
 var ADMIN_EMAIL = new Array("muhammadjarirulhaque", "gmail", "com").join("@");
 
 firebase.initializeApp({
@@ -535,7 +531,6 @@ var defaultTabs = new Array(
   {id: 'b5', label: 'পরীক্ষার রুটিন'}, {id: 'b6', label: 'নোটিশ বোর্ড'}, {id: 'b2', label: 'শিক্ষক'},
   {id: 'b7', label: 'কর্মচারী'}, {id: 'b3', label: 'আয়-ব্যয়'}
 );
-
 function z(n) { var a = new Array(); for (var i = 0; i < n; i++) a.push(0); return a; }
 function m100() {
   var a = new Array();
@@ -562,17 +557,6 @@ function createSessionBlock(yearName, openingBal) {
     st: { 'প্রথম শ্রেণি': m100(), 'নূরানী ১ম': m100() },
     tc: new Array({n: 'মাওলানা আব্দুর রহমান', r: 'মুহতামিম', p: '01800000000', b: 10000, m: z(12), ex: z(5), bio: {}}),
     emp: new Array({n: 'মোঃ আবুল কাশেম', r: 'খাদেম', p: '01900000000', b: 5000, m: z(12), ex: z(2), bio: {}}),
-    tx: new Array()
-  };
-}
-    subjects: {
-      'প্রথম শ্রেণি': [{name: 'কুরআন মাজীদ', full: 100}, {name: 'বাংলা', full: 100}, {name: 'গণিত', full: 100}, {name: 'ইংরেজি', full: 100}],
-      'নূরানী ১ম': [{name: 'কায়দা ও আমপারা', full: 100}, {name: 'বাংলা', full: 100}, {name: 'গণিত', full: 100}]
-    },
-    routines: {}, notices: [],
-    st: { 'প্রথম শ্রেণি': m100(), 'নূরানী ১ম': m100() },
-    tc: [{n: 'মাওলানা আব্দুর রহমান', r: 'মুহতামিম', p: '01800000000', b: 10000, m: z(12), ex: z(5), bio: {}}],
-    emp: [{n: 'মোঃ আবুল কাশেম', r: 'খাদেম', p: '01900000000', b: 5000, m: z(12), ex: z(2), bio: {}}],
     tx: new Array()
   };
 }
@@ -677,15 +661,15 @@ function logoutUser() { if (confirm("আপনি কি লগআউট কর�
 function ensureSessionIntegrity(sObj) {
   if (!sObj.depts) sObj.depts = {};
   if (!sObj.customHeads) sObj.customHeads = {};
-  if (!sObj.exams || sObj.exams.length === 0) sObj.exams = [{id: 'ex1', name: '১ম সাময়িক পরীক্ষা'}, {id: 'ex2', name: '২য় সাময়িক পরীক্ষা'}, {id: 'ex3', name: 'বার্ষিক পরীক্ষা'}];
+  if (!sObj.exams || sObj.exams.length === 0) sObj.exams = new Array({id: 'ex1', name: '১ম সাময়িক পরীক্ষা'}, {id: 'ex2', name: '২য় সাময়িক পরীক্ষা'}, {id: 'ex3', name: 'বার্ষিক পরীক্ষা'});
   if (!sObj.fees) sObj.fees = {};
   if (!sObj.subjects) sObj.subjects = {};
   if (!sObj.routines) sObj.routines = {};
-  if (!sObj.notices) sObj.notices = [];
+  if (!sObj.notices) sObj.notices = new Array();
   if (!sObj.st) sObj.st = { 'প্রথম শ্রেণি': m100() };
-  if (!sObj.tc) sObj.tc = [];
-  if (!sObj.emp) sObj.emp = [];
-  if (!sObj.tx) sObj.tx = [];
+  if (!sObj.tc) sObj.tc = new Array();
+  if (!sObj.emp) sObj.emp = new Array();
+  if (!sObj.tx) sObj.tx = new Array();
   if (sObj.openingBal === undefined) sObj.openingBal = 0;
 }
 function loadCloudData() {
@@ -708,9 +692,9 @@ function loadCloudData() {
         rootDB.sessions[sid] = {
           yearName: data.sessionYear || "১৪৪৭-৪৮ হিজরী / ২০২৬ ঈসায়ী",
           openingBal: 0, depts: data.depts || {}, customHeads: data.customHeads || {},
-          exams: data.exams || [{id: 'ex1', name: '১ম সাময়িক পরীক্ষা'}, {id: 'ex2', name: '২য় সাময়িক পরীক্ষা'}, {id: 'ex3', name: 'বার্ষিক পরীক্ষা'}],
+          exams: data.exams || new Array({id: 'ex1', name: '১ম সাময়িক পরীক্ষা'}, {id: 'ex2', name: '২য় সাময়িক পরীক্ষা'}, {id: 'ex3', name: 'বার্ষিক পরীক্ষা'}),
           fees: data.fees || {}, subjects: data.subjects || {}, routines: data.routines || {},
-          notices: data.notices || [], st: data.st || {}, tc: data.tc || [], emp: data.emp || [], tx: data.tx || []
+          notices: data.notices || new Array(), st: data.st || {}, tc: data.tc || new Array(), emp: data.emp || new Array(), tx: data.tx || new Array()
         };
       } else {
         rootDB = getDefaultDB();
@@ -732,11 +716,11 @@ function loadCloudData() {
 function getSessionNetFund(sObj) {
   var sPaid = 0, tPaid = 0, ePaid = 0, txBal = 0;
   Object.keys(sObj.st || {}).forEach(function(c) {
-    (sObj.st[c] || []).forEach(function(s) { sPaid += stCalc(s, c, sObj).paid; });
+    (sObj.st[c] || new Array()).forEach(function(s) { sPaid += stCalc(s, c, sObj).paid; });
   });
-  (sObj.tc || []).forEach(function(x) { tPaid += tcCalc(x).paid; });
-  (sObj.emp || []).forEach(function(x) { ePaid += empCalc(x).paid; });
-  (sObj.tx || []).forEach(function(x) { txBal += (x.t === 'in' ? Number(x.a) : -Number(x.a)); });
+  (sObj.tc || new Array()).forEach(function(x) { tPaid += tcCalc(x).paid; });
+  (sObj.emp || new Array()).forEach(function(x) { ePaid += empCalc(x).paid; });
+  (sObj.tx || new Array()).forEach(function(x) { txBal += (x.t === 'in' ? Number(x.a) : -Number(x.a)); });
   return Number(sObj.openingBal || 0) + sPaid - tPaid - ePaid + txBal;
 }
 
@@ -769,11 +753,11 @@ function addNewSession() {
     newBlock.depts = JSON.parse(JSON.stringify(db.depts || {}));
     newBlock.fees = JSON.parse(JSON.stringify(db.fees || {}));
     newBlock.subjects = JSON.parse(JSON.stringify(db.subjects || {}));
-    newBlock.exams = JSON.parse(JSON.stringify(db.exams || []));
+    newBlock.exams = JSON.parse(JSON.stringify(db.exams || new Array()));
     newBlock.st = {};
     Object.keys(db.st || {}).forEach(function(c) { newBlock.st[c] = m100(); });
-    newBlock.tc = (db.tc || []).map(function(t) { return {n: t.n, r: t.r, p: t.p, b: t.b, m: z(12), ex: z(5), bio: t.bio || {}}; });
-    newBlock.emp = (db.emp || []).map(function(e) { return {n: e.n, r: e.r, p: e.p, b: e.b, m: z(12), ex: z(2), bio: e.bio || {}}; });
+    newBlock.tc = (db.tc || new Array()).map(function(t) { return {n: t.n, r: t.r, p: t.p, b: t.b, m: z(12), ex: z(5), bio: t.bio || {}}; });
+    newBlock.emp = (db.emp || new Array()).map(function(e) { return {n: e.n, r: e.r, p: e.p, b: e.b, m: z(12), ex: z(2), bio: e.bio || {}}; });
   }
   rootDB.sessions[newId] = newBlock;
   rootDB.activeSession = newId;
@@ -813,14 +797,14 @@ function syncPublicPortal() {
   var code = currentUser.uid.substring(0, 6).toUpperCase();
   var pubSt = {};
   Object.keys(db.st || {}).forEach(function(c) {
-    pubSt[c] = (db.st[c] || []).map(function(s) {
+    pubSt[c] = (db.st[c] || new Array()).map(function(s) {
       return { r: s.r, n: s.n, f: s.f || "", marks: s.marks || {} };
     });
   });
   var pubData = {
     name: rootDB.name, addr: rootDB.addr, estd: rootDB.estd || "",
-    sessionYear: db.yearName || "", depts: db.depts || {}, exams: db.exams || [],
-    subjects: db.subjects || {}, routines: db.routines || {}, notices: db.notices || [], st: pubSt
+    sessionYear: db.yearName || "", depts: db.depts || {}, exams: db.exams || new Array(),
+    subjects: db.subjects || {}, routines: db.routines || {}, notices: db.notices || new Array(), st: pubSt
   };
   dbRef.ref('public_portal/' + code).set(pubData);
 }
@@ -892,7 +876,7 @@ function tab(id) {
 }
 
 function getBloodOptions(selVal) {
-  var list = ["", "A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
+  var list = new Array("", "A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-");
   return list.map(function(b) {
     return '<option value="' + b + '"' + (b === selVal ? ' selected' : '') + '>' + (b ? b : 'নির্বাচন করুন') + '</option>';
   }).join('');
@@ -915,7 +899,7 @@ function loadStudentBioByRoll() {
   var roll = Number(document.getElementById('bioRoll').value);
   var box = document.getElementById('stBioContent');
   var dept = (db.depts && db.depts[c] && db.depts[c].trim()) ? ' (' + db.depts[c].trim() + ')' : '';
-  var s = (db.st[c] || []).find(function(x) { return x.r === roll; });
+  var s = (db.st[c] || new Array()).find(function(x) { return x.r === roll; });
   if (!s) {
     activeBioStudent = null;
     box.innerHTML = '<p style="text-align:center; color:#dc2626; padding:20px;">' + c + ' শ্রেণিতে রোল ' + roll + ' পাওয়া যায়নি।</p>';
@@ -1050,7 +1034,7 @@ function addCls() {
   var d = prompt("বিভাগের নাম (ঐচ্ছিক - না চাইলে ফাঁকা রেখে OK চাপুন):", "");
   db.st[c] = m100(); db.fees[c] = {m: 500, a: 1000, e: 200};
   if (!db.depts) db.depts = {}; db.depts[c] = d ? d.trim() : "";
-  db.subjects[c] = [{name: 'কুরআন মাজীদ', full: 100}, {name: 'বাংলা', full: 100}, {name: 'গণিত', full: 100}];
+  db.subjects[c] = new Array({name: 'কুরআন মাজীদ', full: 100}, {name: 'বাংলা', full: 100}, {name: 'গণিত', full: 100});
   syncAllClassDropdowns(c); drawSt(); saveAll(true);
 }
 
@@ -1062,7 +1046,7 @@ function editCls() {
   if (n !== o) {
     db.st[n] = db.st[o]; delete db.st[o];
     db.fees[n] = db.fees[o] || {m: 0, a: 0, e: 0}; delete db.fees[o];
-    db.subjects[n] = db.subjects[o] || []; delete db.subjects[o];
+    db.subjects[n] = db.subjects[o] || new Array(); delete db.subjects[o];
     db.routines[n] = db.routines[o] || {}; delete db.routines[o];
     if (db.depts) delete db.depts[o];
   }
@@ -1084,7 +1068,7 @@ function delCls() {
 
 function syncAllClassDropdowns(sel) {
   var keys = Object.keys(db.st);
-  ['cls', 'resCls', 'rutCls'].forEach(function(id) {
+  new Array('cls', 'resCls', 'rutCls').forEach(function(id) {
     var el = document.getElementById(id); if (!el) return;
     var cur = sel || el.value; el.innerHTML = '';
     keys.forEach(function(k) {
@@ -1096,8 +1080,8 @@ function syncAllClassDropdowns(sel) {
 }
 
 function syncAllExamDropdowns(selId) {
-  var list = db.exams || [{id: 'ex1', name: '১ম সাময়িক পরীক্ষা'}, {id: 'ex2', name: '২য় সাময়িক পরীক্ষা'}, {id: 'ex3', name: 'বার্ষিক পরীক্ষা'}];
-  ['resExam', 'rutExam', 'admitExam'].forEach(function(id) {
+  var list = db.exams || new Array({id: 'ex1', name: '১ম সাময়িক পরীক্ষা'}, {id: 'ex2', name: '২য় সাময়িক পরীক্ষা'}, {id: 'ex3', name: 'বার্ষিক পরীক্ষা'});
+  new Array('resExam', 'rutExam', 'admitExam').forEach(function(id) {
     var sel = document.getElementById(id); if (!sel) return;
     var cur = selId || sel.value;
     sel.innerHTML = list.map(function(ex) { return '<option value="' + ex.id + '">' + ex.name + '</option>'; }).join('');
@@ -1108,7 +1092,7 @@ function syncAllExamDropdowns(selId) {
 function addExamTerm() {
   var name = prompt("নতুন পরীক্ষার নাম লিখুন (যেমন: অর্ধ-বার্ষিক পরীক্ষা বা ৩য় সাময়িক পরীক্ষা):");
   if (!name || !name.trim()) return;
-  if (!db.exams) db.exams = [];
+  if (!db.exams) db.exams = new Array();
   var id = 'ex_' + Date.now();
   db.exams.push({id: id, name: name.trim()});
   syncAllExamDropdowns(id);
@@ -1118,7 +1102,7 @@ function addExamTerm() {
 function editExamTerm(fromId) {
   var sel = document.getElementById(fromId || 'resExam');
   var id = sel.value;
-  var item = (db.exams || []).find(function(x) { return x.id === id; });
+  var item = (db.exams || new Array()).find(function(x) { return x.id === id; });
   if (!item) return;
   var newName = prompt("পরীক্ষার নতুন নাম লিখুন:", item.name);
   if (newName && newName.trim()) {
@@ -1131,7 +1115,7 @@ function editExamTerm(fromId) {
 function getClassSubjects(c) {
   if (!db.subjects) db.subjects = {};
   if (!db.subjects[c] || db.subjects[c].length === 0) {
-    db.subjects[c] = [{name: 'কুরআন মাজীদ', full: 100}, {name: 'বাংলা', full: 100}, {name: 'গণিত', full: 100}];
+    db.subjects[c] = new Array({name: 'কুরআন মাজীদ', full: 100}, {name: 'বাংলা', full: 100}, {name: 'গণিত', full: 100});
   }
   return db.subjects[c];
 }
@@ -1158,12 +1142,12 @@ function delSubject() {
 function stCalc(s, c, targetObj) {
   var ref = targetObj || db;
   var f = (ref.fees && ref.fees[c]) ? ref.fees[c] : {m: 0, a: 0, e: 0};
-  var paid = 0, mAct = 0, eAct = 0, items = [];
-  (s.m || []).forEach(function(v, j) {
+  var paid = 0, mAct = 0, eAct = 0, items = new Array();
+  (s.m || new Array()).forEach(function(v, j) {
     var val = Number(v || 0);
     if (val > 0) { paid += val; mAct++; items.push("• " + mNames[j] + " বেতন: ৳ " + val.toLocaleString('bn-BD')); }
   });
-  var eLabels = ["১ম সাময়িক ফি", "২য় সাময়িক ফি", "৩য় সাময়িক ফি"];
+  var eLabels = new Array("১ম সাময়িক ফি", "২য় সাময়িক ফি", "৩য় সাময়িক ফি");
   for (var k = 0; k < 3; k++) {
     var val = Number((s.e && s.e[k]) || 0);
     if (val > 0) { paid += val; eAct++; items.push("• " + eLabels[k] + ": ৳ " + val.toLocaleString('bn-BD')); }
@@ -1247,7 +1231,7 @@ function getGradeInfo(pct) {
 
 function calcClassResults(c, exKey) {
   var subs = getClassSubjects(c);
-  var students = db.st[c] || [];
+  var students = db.st[c] || new Array();
   var results = students.map(function(s) {
     if (!s.marks) s.marks = {};
     if (!s.marks[exKey]) s.marks[exKey] = {};
@@ -1284,7 +1268,7 @@ function resSubTab(mode, el) {
 function drawResultAll() {
   var c = document.getElementById('resCls').value;
   if (!c || !db.st[c]) return;
-  ['tsStudent', 'cbStudent'].forEach(function(id) {
+  new Array('tsStudent', 'cbStudent').forEach(function(id) {
     var sel = document.getElementById(id), cur = sel.value;
     sel.innerHTML = '';
     db.st[c].forEach(function(s) {
@@ -1336,12 +1320,12 @@ function drawMasterTable() {
   var tbl = document.getElementById('tMaster'); tbl.innerHTML = '';
 
   var hRow = document.createElement('tr');
-  ['রোল', 'শিক্ষার্থীর নাম'].forEach(function(t) { var th = document.createElement('th'); th.innerText = t; hRow.appendChild(th); });
+  new Array('রোল', 'শিক্ষার্থীর নাম').forEach(function(t) { var th = document.createElement('th'); th.innerText = t; hRow.appendChild(th); });
   subs.forEach(function(sub) {
     var th = document.createElement('th'); th.innerHTML = sub.name + '<br><small>(' + sub.full + ')</small>';
     hRow.appendChild(th);
   });
-  ['মোট', 'GPA', 'গ্রেড', 'মেধাক্রম'].forEach(function(t) { var th = document.createElement('th'); th.innerText = t; hRow.appendChild(th); });
+  new Array('মোট', 'GPA', 'গ্রেড', 'মেধাক্রম').forEach(function(t) { var th = document.createElement('th'); th.innerText = t; hRow.appendChild(th); });
   tbl.appendChild(hRow);
 
   resList.forEach(function(item) {
@@ -1426,7 +1410,7 @@ function drawComboCard() {
   var c = document.getElementById('resCls').value;
   var dept = (db.depts && db.depts[c] && db.depts[c].trim()) ? ' (' + db.depts[c].trim() + ')' : '';
   var roll = Number(document.getElementById('cbStudent').value);
-  var s = (db.st[c] || []).find(function(x) { return x.r === roll; });
+  var s = (db.st[c] || new Array()).find(function(x) { return x.r === roll; });
   var box = document.getElementById('cbPrintBox');
   if (!s) { box.innerHTML = ''; return; }
 
@@ -1436,7 +1420,7 @@ function drawComboCard() {
     mRows += '<tr><td><b>' + mNames[i] + '</b></td><td>' + (m1 > 0 ? '৳ ' + m1 : '-') + '</td><td><b>' + mNames[i + 6] + '</b></td><td>' + (m2 > 0 ? '৳ ' + m2 : '-') + '</td></tr>';
   }
 
-  var exams = db.exams || [];
+  var exams = db.exams || new Array();
   var exResults = exams.map(function(ex) { return calcClassResults(c, ex.id).find(function(x) { return x.student.r === roll; }); });
   var subs = getClassSubjects(c);
 
@@ -1498,7 +1482,7 @@ function addRoutineRow() {
   if (!sub) { alert("বিষয়ের নাম লিখুন!"); return; }
   if (!db.routines) db.routines = {};
   if (!db.routines[c]) db.routines[c] = {};
-  if (!db.routines[c][exKey]) db.routines[c][exKey] = [];
+  if (!db.routines[c][exKey]) db.routines[c][exKey] = new Array();
   db.routines[c][exKey].push({date: dt, day: day, sub: sub, time: tm || "সকাল ১০:০০ - ১:০০"});
   document.getElementById('rtSub').value = '';
   drawRoutine(); saveAll(true);
@@ -1531,7 +1515,7 @@ function drawRoutine() {
   headEl.onblur = function() { saveCustomHead(headKey, this.innerHTML); };
   badgeEl.onblur = function() { saveCustomHead(headKey + '_b', this.innerHTML); };
 
-  var list = (db.routines && db.routines[c] && db.routines[c][exKey]) ? db.routines[c][exKey] : [];
+  var list = (db.routines && db.routines[c] && db.routines[c][exKey]) ? db.routines[c][exKey] : new Array();
   var tbl = document.getElementById('tRoutine');
   tbl.innerHTML = '<tr><th>তারিখ</th><th>বার</th><th>বিষয়</th><th>পরীক্ষার সময়</th><th class="noprint">মুছুন</th></tr>';
   if (list.length === 0) {
@@ -1555,7 +1539,7 @@ function addNotice() {
   var title = document.getElementById('ntTitle').value.trim();
   var body = document.getElementById('ntBody').value.trim();
   if (!title || !body) { alert("নোটিশের শিরোনাম এবং বিস্তারিত লিখুন!"); return; }
-  if (!db.notices) db.notices = [];
+  if (!db.notices) db.notices = new Array();
   db.notices.unshift({date: dt, title: title, body: body});
   document.getElementById('ntTitle').value = '';
   document.getElementById('ntBody').value = '';
@@ -1564,7 +1548,7 @@ function addNotice() {
 
 function drawNotices() {
   var box = document.getElementById('noticeList'); box.innerHTML = '';
-  var list = db.notices || [];
+  var list = db.notices || new Array();
   if (list.length === 0) { box.innerHTML = '<p style="text-align:center; color:#64748b;">কোনো নোটিশ প্রকাশিত হয়নি।</p>'; return; }
   list.forEach(function(nt, idx) {
     var div = document.createElement('div');
@@ -1579,7 +1563,7 @@ function drawNotices() {
     btnBar.appendChild(mkBtn('প্রিন্ট / PDF', '#3b82f6', function() { openNoticeModal(nt); }));
     btnBar.appendChild(mkBtn('WhatsApp শেয়ার', '#22c55e', function() {
       var msg = "*" + rootDB.name + "*\n\n*" + nt.title + "* (" + nt.date + ")\n\n" + nt.body;
-      window.open("https://" + ["wa", "me"].join(".") + "/?text=" + encodeURIComponent(msg));
+      window.open("https://" + new Array("wa", "me").join(".") + "/?text=" + encodeURIComponent(msg));
     }));
     btnBar.appendChild(mkBtn('ডিলিট', '#dc2626', function() { if (confirm("নোটিশটি মুছে ফেলবেন?")) { db.notices.splice(idx, 1); drawNotices(); saveAll(true); } }));
     div.appendChild(btnBar); box.appendChild(div);
@@ -1596,13 +1580,13 @@ function openNoticeModal(nt) {
 }
 function tcCalc(x) {
   if (!x.m) x.m = z(12);
-  if (!x.ex || x.ex.length < 5) x.ex = [x.ex ? x.ex[0] : 0, x.ex ? x.ex[1] : 0, x.ex ? x.ex[2] : 0, 0, 0];
-  var paid = 0, act = 0, exSum = 0, items = [];
+  if (!x.ex || x.ex.length < 5) x.ex = new Array(x.ex ? x.ex[0] : 0, x.ex ? x.ex[1] : 0, x.ex ? x.ex[2] : 0, 0, 0);
+  var paid = 0, act = 0, exSum = 0, items = new Array();
   x.m.forEach(function(v, j) {
     var val = Number(v || 0);
     if (val > 0) { paid += val; act++; items.push("• " + mNames[j] + " বেতন: ৳ " + val.toLocaleString('bn-BD')); }
   });
-  var exLabels = ["১ম ঈদ বোনাস", "২য় ঈদ বোনাস", "১ম সাময়িক পরীক্ষার ফি", "২য় সাময়িক পরীক্ষার ফি", "৩য় সাময়িক পরীক্ষার ফি"];
+  var exLabels = new Array("১ম ঈদ বোনাস", "২য় ঈদ বোনাস", "১ম সাময়িক পরীক্ষার ফি", "২য় সাময়িক পরীক্ষার ফি", "৩য় সাময়িক পরীক্ষার ফি");
   x.ex.forEach(function(v, k) {
     var val = Number(v || 0);
     if (val > 0) { exSum += val; items.push("• " + exLabels[k] + ": ৳ " + val.toLocaleString('bn-BD')); }
@@ -1645,12 +1629,12 @@ function delTc(idx) { if (confirm("মুছে ফেলবেন?")) { db.tc.s
 function empCalc(x) {
   if (!x.m) x.m = z(12);
   if (!x.ex) x.ex = z(2);
-  var paid = 0, act = 0, exSum = 0, items = [];
+  var paid = 0, act = 0, exSum = 0, items = new Array();
   x.m.forEach(function(v, j) {
     var val = Number(v || 0);
     if (val > 0) { paid += val; act++; items.push("• " + mNames[j] + " বেতন: ৳ " + val.toLocaleString('bn-BD')); }
   });
-  var exLabels = ["১ম ঈদ বোনাস", "২য় ঈদ বোনাস"];
+  var exLabels = new Array("১ম ঈদ বোনাস", "২য় ঈদ বোনাস");
   x.ex.forEach(function(v, k) {
     var val = Number(v || 0);
     if (val > 0) { exSum += val; items.push("• " + exLabels[k] + ": ৳ " + val.toLocaleString('bn-BD')); }
@@ -1661,7 +1645,7 @@ function empCalc(x) {
 }
 
 function drawEmp() {
-  if (!db.emp) db.emp = [];
+  if (!db.emp) db.emp = new Array();
   var t = document.getElementById('tEmp'); t.innerHTML = '';
   var h = "নং,নাম,পদবী (খাদেম/বাবুর্চি/দারোয়ান),মোবাইল,মূল বেতন,জানু,ফেব্রু,মার্চ,এপ্রিল,মে,জুন,জুলাই,আগস্ট,সেপ্টে,অক্টো,নভে,ডিসে,১ম ঈদ বোনাস,২য় ঈদ বোনাস,মোট নির্ধারিত,মোট প্রদান,বকেয়া,অ্যাকশন".split(",");
   var tr = document.createElement('tr');
@@ -1689,7 +1673,7 @@ function drawEmp() {
 }
 
 function addEmp() {
-  if (!db.emp) db.emp = [];
+  if (!db.emp) db.emp = new Array();
   db.emp.push({n: 'নতুন কর্মচারী', r: 'খাদেম', p: '01900000000', b: 5000, m: z(12), ex: z(2), bio: {}});
   drawEmp();
 }
@@ -1717,7 +1701,7 @@ function sum() {
   var sTot = 0, sPaid = 0, sDue = 0, tPaid = 0, tDue = 0, ePaid = 0, txBal = 0;
   Object.keys(db.st).forEach(function(c) { db.st[c].forEach(function(s) { var r = stCalc(s, c); sTot += r.tot; sPaid += r.paid; sDue += r.due; }); });
   db.tc.forEach(function(x) { var r = tcCalc(x); tPaid += r.paid; tDue += r.due; });
-  (db.emp || []).forEach(function(x) { ePaid += empCalc(x).paid; });
+  (db.emp || new Array()).forEach(function(x) { ePaid += empCalc(x).paid; });
   db.tx.forEach(function(x) { txBal += (x.t === 'in' ? Number(x.a) : -Number(x.a)); });
   var opBal = Number(db.openingBal || 0);
   var netFund = opBal + sPaid - tPaid - ePaid + txBal;
@@ -1735,7 +1719,7 @@ function sum() {
 function numToBnWords(n) {
   n = Math.floor(Number(n) || 0);
   if (n === 0) return "শূন্য টাকা মাত্র";
-  var w = ["", "এক", "দুই", "তিন", "চার", "পাঁচ", "ছয়", "সাত", "আট", "নয়", "দশ", "এগারো", "বারো", "তেরো", "চৌদ্দ", "পনেরো", "ষোল", "সতেরো", "আঠারো", "উনিশ", "বিশ", "একুশ", "বাইশ", "তেইশ", "চব্বিশ", "পঁচিশ", "ছাব্বিশ", "সাতাশ", "আটাশ", "ঊনত্রিশ", "ত্রিশ", "একত্রিশ", "বত্রিশ", "তেত্রিশ", "চৌত্রিশ", "পঁয়ত্রিশ", "ছত্রিশ", "সাঁইত্রিশ", "আটত্রিশ", "ঊনচল্লিশ", "চল্লিশ", "একচল্লিশ", "বিয়াল্লিশ", "তেতাল্লিশ", "চুয়াল্লিশ", "পঁয়তাল্লিশ", "ছেচল্লিশ", "সাতচল্লিশ", "আটচল্লিশ", "ঊনপঞ্চাশ", "পঞ্চাশ", "একান্ন", "বায়ান্ন", "তিপ্পান্ন", "চুয়ান্ন", "পঞ্চান্ন", "ছাপ্পান্ন", "সাতান্ন", "আটান্ন", "ঊনষাট", "ষাট", "একষট্টি", "বাষট্টি", "তেষট্টি", "চৌষট্টি", "পঁয়ষট্টি", "ছেষট্টি", "সাতষট্টি", "আটষট্টি", "ঊনসত্তর", "সত্তর", "একাত্তর", "বাহাত্তর", "তিয়াত্তর", "চুয়াত্তর", "পঁচাত্তর", "ছিয়াত্তর", "সাতাত্তর", "আটাত্তর", "ঊনআশি", "আশি", "একাশি", "বিরাশি", "তিরাশি", "চুরাশি", "পঁচাশি", "ছিয়াশি", "সাতাশি", "আটাশি", "ঊননব্বই", "নব্বই", "একানব্বই", "বিরানব্বই", "তিরানব্বই", "চুরানব্বই", "পঁচানব্বই", "ছিয়ানব্বই", "সাতানব্বই", "আটানব্বই", "নিরানব্বই"];
+  var w = new Array("", "এক", "দুই", "তিন", "চার", "পাঁচ", "ছয়", "সাত", "আট", "নয়", "দশ", "এগারো", "বারো", "তেরো", "চৌদ্দ", "পনেরো", "ষোল", "সতেরো", "আঠারো", "উনিশ", "বিশ", "একুশ", "বাইশ", "তেইশ", "চব্বিশ", "পঁচিশ", "ছাব্বিশ", "সাতাশ", "আটাশ", "ঊনত্রিশ", "ত্রিশ", "একত্রিশ", "বত্রিশ", "তেত্রিশ", "চৌত্রিশ", "পঁয়ত্রিশ", "ছত্রিশ", "সাঁইত্রিশ", "আটত্রিশ", "ঊনচল্লিশ", "চল্লিশ", "একচল্লিশ", "বিয়াল্লিশ", "তেতাল্লিশ", "চুয়াল্লিশ", "পঁয়তাল্লিশ", "ছেচল্লিশ", "সাতচল্লিশ", "আটচল্লিশ", "ঊনপঞ্চাশ", "পঞ্চাশ", "একান্ন", "বায়ান্ন", "তিপ্পান্ন", "চুয়ান্ন", "পঞ্চান্ন", "ছাপ্পান্ন", "সাতান্ন", "আটান্ন", "ঊনষাট", "ষাট", "একষট্টি", "বাষট্টি", "তেষট্টি", "চৌষট্টি", "পঁয়ষট্টি", "ছেষট্টি", "সাতষট্টি", "আটষট্টি", "ঊনসত্তর", "সত্তর", "একাত্তর", "বাহাত্তর", "তিয়াত্তর", "চুয়াত্তর", "পঁচাত্তর", "ছিয়াত্তর", "সাতাত্তর", "আটাত্তর", "ঊনআশি", "আশি", "একাশি", "বিরাশি", "তিরাশি", "চুরাশি", "পঁচাশি", "ছিয়াশি", "সাতাশি", "আটাশি", "ঊননব্বই", "নব্বই", "একানব্বই", "বিরানব্বই", "তিরানব্বই", "চুরানব্বই", "পঁচানব্বই", "ছিয়ানব্বই", "সাতানব্বই", "আটানব্বই", "নিরানব্বই");
   var res = "";
   if (n >= 100000) { res += numToBnWords(Math.floor(n / 100000)).replace(" টাকা মাত্র", "") + " লক্ষ "; n %= 100000; }
   if (n >= 1000) { res += w[Math.floor(n / 1000)] + " হাজার "; n %= 1000; }
@@ -1842,8 +1826,8 @@ function drawIdCards() {
       box.appendChild(page);
     }
   } else {
-    var staffList = (db.tc || []).map(function(t, i) { return {item: t, tag: 'শিক্ষক', idNo: 'TC-' + (i + 1)}; })
-      .concat((db.emp || []).map(function(e, i) { return {item: e, tag: 'কর্মচারী', idNo: 'EMP-' + (i + 1)}; }));
+    var staffList = (db.tc || new Array()).map(function(t, i) { return {item: t, tag: 'শিক্ষক', idNo: 'TC-' + (i + 1)}; })
+      .concat((db.emp || new Array()).map(function(e, i) { return {item: e, tag: 'কর্মচারী', idNo: 'EMP-' + (i + 1)}; }));
     for (var j = 0; j < staffList.length; j += 9) {
       var sPage = document.createElement('div'); sPage.className = 'id-page';
       staffList.slice(j, j + 9).forEach(function(obj) {
@@ -1881,7 +1865,7 @@ function openReport() {
   var opBal = Number(db.openingBal || 0), sPaid = 0, tPaid = 0, ePaid = 0, txIn = 0, txOut = 0;
   Object.keys(db.st).forEach(function(c) { db.st[c].forEach(function(s) { sPaid += stCalc(s, c).paid; }); });
   db.tc.forEach(function(x) { tPaid += tcCalc(x).paid; });
-  (db.emp || []).forEach(function(x) { ePaid += empCalc(x).paid; });
+  (db.emp || new Array()).forEach(function(x) { ePaid += empCalc(x).paid; });
   db.tx.forEach(function(x) { if (x.t === 'in') txIn += Number(x.a); else txOut += Number(x.a); });
   var totalIn = opBal + sPaid + txIn, totalOut = tPaid + ePaid + txOut, netBal = totalIn - totalOut;
   var statusLabel = netBal >= 0 ? 'অবশিষ্ট তহবিল:' : 'ঘাটতি:', statusColor = netBal >= 0 ? '#047857' : '#dc2626', statusBg = netBal >= 0 ? '#f0fdf4' : '#fef2f2';
@@ -1926,15 +1910,15 @@ function sharePDF(elementId, fileName) {
   }).from(el).outputPdf('blob').then(function(pdfBlob) {
     el.style.width = oldW; el.style.maxWidth = oldMax;
     btns.forEach(function(b) { b.style.display = ''; });
-    var file = new File([pdfBlob], fileName + '.pdf', { type: 'application/pdf' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: rootDB.name }).catch(function() {});
+    var file = new File(new Array(pdfBlob), fileName + '.pdf', { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: new Array(file) })) navigator.share({ files: new Array(file), title: rootDB.name }).catch(function() {});
     else { var a = document.createElement('a'); a.href = URL.createObjectURL(pdfBlob); a.download = fileName + '.pdf'; a.click(); alert("PDF ডাউনলোড হয়েছে!"); }
   });
 }
 function wa(n, c, r, p, tot, paid, due, items, isSt) {
   var cleanP = p.replace(/[^0-9]/g, ''); if (cleanP.length === 11) cleanP = '88' + cleanP;
   var msg = rootDB.name + "\n" + (isSt ? "বেতন রসিদ" : "বেতন স্লিপ") + "\nনাম: " + n + " (" + c + ")\nজমা: ৳ " + paid + "\nবকেয়া: ৳ " + due;
-  window.open("https://" + ["wa", "me"].join(".") + "/" + cleanP + "?text=" + encodeURIComponent(msg));
+  window.open("https://" + new Array("wa", "me").join(".") + "/" + cleanP + "?text=" + encodeURIComponent(msg));
 }
 
 function backup() {
