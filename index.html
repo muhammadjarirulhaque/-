@@ -2045,26 +2045,29 @@ function attachExamRenameButtons() {
     sel.parentNode.insertBefore(btn, sel.nextSibling);
   });
 }
+function refreshPrintEditables() {
+  applyTermFixes(document.body);
+  attachExamRenameButtons();
+  makePrintTextsEditable();
+}
 
 var _origStart = start;
 start = function() {
   _origStart();
-  applyTermFixes(document.body);
-  attachExamRenameButtons();
-  makePrintTextsEditable();
+  refreshPrintEditables();
 };
 
-var _printObs = new MutationObserver(function() {
-  applyTermFixes(document.body);
-  makePrintTextsEditable();
+document.addEventListener('click', function(ev) {
+  if (ev.target && ev.target.closest('button')) {
+    setTimeout(refreshPrintEditables, 120);
+  }
 });
-_printObs.observe(document.body, { childList: true, subtree: true });
 
-setTimeout(function() {
-  applyTermFixes(document.body);
-  attachExamRenameButtons();
-  makePrintTextsEditable();
-}, 500);
+document.addEventListener('change', function() {
+  setTimeout(refreshPrintEditables, 120);
+});
+
+setTimeout(refreshPrintEditables, 500);
 </script>
 </body>
 </html>
