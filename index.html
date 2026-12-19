@@ -2068,6 +2068,45 @@ document.addEventListener('change', function() {
 });
 
 setTimeout(refreshPrintEditables, 500);
+ (function () {
+  var st = document.createElement('style');
+  st.innerHTML =
+    '@media print {' +
+    '  body > *:not(.printing-now):not(.print-ancestor) { display: none !important; }' +
+    '  .print-ancestor { display: block !important; position: static !important; margin: 0 !important; padding: 0 !important; border: none !important; background: white !important; overflow: visible !important; }' +
+    '  .print-ancestor > *:not(.printing-now):not(.print-ancestor) { display: none !important; }' +
+    '}';
+  document.head.appendChild(st);
+})();
+
+function clearPrintClasses() {
+  document.querySelectorAll('.printing-now, .print-ancestor').forEach(function(el) {
+    el.classList.remove('printing-now');
+    el.classList.remove('print-ancestor');
+  });
+}
+
+function markPrintTarget(targetId) {
+  clearPrintClasses();
+  var el = document.getElementById(targetId);
+  if (!el) return;
+  el.classList.add('printing-now');
+  var p = el.parentElement;
+  while (p && p !== document.body) {
+    p.classList.add('print-ancestor');
+    p = p.parentElement;
+  }
+}
+
+printOnly = function(modalId) {
+  markPrintTarget(modalId);
+  window.print();
+};
+
+printSection = function(boxId) {
+  markPrintTarget(boxId);
+  window.print();
+};
 </script>
 </body>
 </html>
